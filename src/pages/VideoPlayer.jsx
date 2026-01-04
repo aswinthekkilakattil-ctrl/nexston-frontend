@@ -166,17 +166,25 @@ export default function VideoPlayer() {
           )}
 
           <video
-            ref={videoRef}
-            controls
-            playsInline
-            preload="auto"
-            onWaiting={() => setBuffering(true)}
-            onPlaying={() => setBuffering(false)}
-            onTimeUpdate={() => sendProgress(false)}
-            onPause={() => sendProgress(true)}
-            onEnded={() => sendProgress(true)}
-            className="w-full h-full object-contain"
-          />
+  ref={videoRef}
+  controls
+  playsInline
+  preload="auto"
+  onLoadedMetadata={() => {
+    const d = Math.floor(videoRef.current.duration);
+    if (d > 0) {
+      api.post(
+        `/courses/${courseId}/videos/${videoId}/duration/`,
+        { duration: d }
+      );
+    }
+  }}
+  onTimeUpdate={() => sendProgress(false)}
+  onPause={() => sendProgress(true)}
+  onEnded={() => sendProgress(true)}
+  className="w-full h-full object-contain"
+/>
+
         </div>
       </div>
     </div>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../services/api";
+import {  useNavigate } from "react-router-dom";
+
 
 export default function TestPage() {
   const { course_id, test_id } = useParams();
@@ -12,6 +14,8 @@ export default function TestPage() {
   const [answers, setAnswers] = useState({});
   const [review, setReview] = useState(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     if (!course_id || !test_id) return;
@@ -78,6 +82,18 @@ export default function TestPage() {
   if (attempted && review) {
     return (
       <div className="max-w-4xl mx-auto p-6">
+        <div className="flex items-center mb-6">
+  <button
+    onClick={() => navigate(-1)}
+    className="inline-flex items-center gap-2 
+               px-3 py-1.5 rounded-md
+               text-sm font-medium text-slate-600
+               hover:bg-slate-100 hover:text-indigo-600
+               transition"
+  >
+    ← Back
+  </button>
+</div>
         <div className="bg-gradient-to-r from-green-600 to-emerald-500 text-white rounded-xl p-6 shadow mb-6">
           <h1 className="text-3xl font-bold">{review.test_name}</h1>
           <p className="mt-2 text-lg">
@@ -136,6 +152,18 @@ export default function TestPage() {
   /* ================= TEST MODE ================= */
   return (
     <div className="max-w-4xl mx-auto p-6">
+      <div className="flex items-center mb-6">
+  <button
+    onClick={() => navigate(-1)}
+    className="inline-flex items-center gap-2 
+               px-3 py-1.5 rounded-md
+               text-sm font-medium text-slate-600
+               hover:bg-slate-100 hover:text-indigo-600
+               transition"
+  >
+    ← Back
+  </button>
+</div>
       <div className="bg-white rounded-xl shadow p-6 mb-6">
         <h1 className="text-3xl font-bold">{test.name}</h1>
         <p className="text-gray-600 mt-2">{test.description}</p>
