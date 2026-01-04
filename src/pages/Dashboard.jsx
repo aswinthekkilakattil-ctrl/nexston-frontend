@@ -37,7 +37,7 @@ function Dashboard() {
       {/* Page Header */}
       <div className="max-w-7xl mx-auto mb-10">
         <h1 className="text-4xl font-extrabold text-gray-900">
-          🎓 Explore Our Courses
+          🎓 Explore Our Careers
         </h1>
         <p className="text-gray-600 mt-2 text-lg">
           Industry-level training programs curated for real-world skills.
@@ -69,9 +69,13 @@ function Dashboard() {
             </p>
 
             <div className="flex items-center justify-between mb-3">
-              <span className="text-2xl font-extrabold text-indigo-600">
-                ₹{course.price}
+            {course.is_enrolled && (
+
+              <span className="">
+                {/* ₹{course.price} */}
               </span>
+              )}
+
 
               {course.is_enrolled && (
                 <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">

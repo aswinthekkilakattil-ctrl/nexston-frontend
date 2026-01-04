@@ -57,16 +57,16 @@ function Navbar() {
           <Link to="/" className="nav-link">Home</Link>
 
           <span onClick={handleApply} className="nav-link cursor-pointer">
-            Internship
+            Careers
           </span>
 
           <span>
             <Link to="/contact" className="nav-link">Contact Us</Link>
           </span>
 
-          <span>
+          {/* <span>
             <Link to="/videoupload">upload</Link>
-          </span>
+          </span> */}
           
 
          

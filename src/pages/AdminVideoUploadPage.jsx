@@ -39,31 +39,36 @@ export default function AdminVideoUploadPage() {
   // ZIP UPLOAD
   // -------------------------
   const handleUpload = async (e) => {
-    e.preventDefault();
-    const token = localStorage.getItem("token");
-    const form = e.target;
+  e.preventDefault();
 
-    const zip = form.zip.files[0];
-    if (!zip) return alert("Select ZIP file");
+  const token = localStorage.getItem("token"); // 🔴 FIX
+  if (!token) {
+    setStatus("❌ Not authenticated");
+    return;
+  }
 
-    const fd = new FormData();
-    fd.append("zip", zip);
-    fd.append("title", form.title.value);
-    fd.append("description", form.description.value);
-    fd.append("course", form.course.value);
+  const fd = new FormData();
+  fd.append("file", e.target.zip.files[0]);
+  fd.append("course_id", e.target.course.value);
+  fd.append("title", e.target.title.value);
 
-    try {
-      setStatus("Uploading...");
-      await axios.post(`${API}/admin-videos/upload-zip/`, fd, {
-        headers: { Authorization: `Token ${token}` },
-        onUploadProgress: (e) =>
-          setProgress(Math.round((e.loaded / e.total) * 100)),
-      });
-      setStatus("✅ Video ready");
-    } catch {
-      setStatus("❌ Upload failed");
-    }
-  };
+  try {
+    setStatus("Uploading...");
+    await axios.post(`${API}/admin-videos/upload-zip/`, fd, {
+      headers: {
+        Authorization: `Token ${token}`,
+      },
+      onUploadProgress: (e) =>
+        setProgress(Math.round((e.loaded / e.total) * 100)),
+    });
+    setStatus("✅ Video ready");
+  } catch (err) {
+    console.log("UPLOAD ERROR:", err.response?.data);
+    setStatus("❌ Upload failed");
+  }
+};
+
+
 
   return (
     <div style={{ maxWidth: 500, margin: "40px auto" }}>

@@ -10,25 +10,20 @@ export default function VideoPlayer() {
   const hlsRef = useRef(null);
   const lastSentRef = useRef(0);
 
-  const [buffering, setBuffering] = useState(true);
-  const [baseUrl, setBaseUrl] = useState(null); // without /master.m3u8
   const [videoUrl, setVideoUrl] = useState(null);
-
-  const [quality, setQuality] = useState("720p"); // DEFAULT QUALITY
+  const [buffering, setBuffering] = useState(true);
   const [lastPosition, setLastPosition] = useState(0);
 
+  const [levels, setLevels] = useState([]); // available qualities
+  const [currentLevel, setCurrentLevel] = useState(-1); // -1 = Auto
+
   /* ------------------------------------
-     1️⃣ Fetch base video URL
+     1️⃣ Fetch video URL (master.m3u8)
   ------------------------------------ */
   useEffect(() => {
-    api
-      .get(`/courses/${courseId}/videos/${videoId}/`)
-      .then((res) => {
-        const url = res.data.video_url;
-        const base = url.substring(0, url.lastIndexOf("/"));
-
-        setBaseUrl(base);
-      });
+    api.get(`/courses/${courseId}/videos/${videoId}/`).then((res) => {
+      setVideoUrl(res.data.video_url); // MUST be master.m3u8
+    });
   }, [courseId, videoId]);
 
   /* ------------------------------------
@@ -45,24 +40,14 @@ export default function VideoPlayer() {
   }, [courseId, videoId]);
 
   /* ------------------------------------
-     3️⃣ Build quality-based URL
-  ------------------------------------ */
-  useEffect(() => {
-    if (!baseUrl) return;
-    setVideoUrl(`${baseUrl}/${quality}/index.m3u8`);
-
-  }, [baseUrl, quality]);
-
-  /* ------------------------------------
-     4️⃣ Setup HLS Player
+     3️⃣ Setup HLS Player
   ------------------------------------ */
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return;
 
     const video = videoRef.current;
-    const startTime = video.currentTime || lastPosition || 0;
 
-    // Cleanup old instance
+    // cleanup old instance
     if (hlsRef.current) {
       hlsRef.current.destroy();
       hlsRef.current = null;
@@ -73,34 +58,36 @@ export default function VideoPlayer() {
     if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
-        maxBufferLength: 10,
-        backBufferLength: 5,
-        startLevel: -1,
+        startLevel: -1, // AUTO
       });
 
       hls.loadSource(videoUrl);
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        video.currentTime = startTime;
-        video
-          .play()
-          .catch(() => console.warn("Autoplay blocked"));
+        setLevels(hls.levels); // available qualities
+        video.currentTime = lastPosition || 0;
+        video.play().catch(() => {});
+      });
+
+      hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+        setCurrentLevel(data.level);
       });
 
       hls.on(Hls.Events.FRAG_BUFFERED, () => {
         setBuffering(false);
       });
 
-      hls.on(Hls.Events.ERROR, (e, data) => {
+      hls.on(Hls.Events.ERROR, (_, data) => {
         console.error("HLS ERROR:", data);
       });
 
       hlsRef.current = hls;
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      // Safari (native HLS)
       video.src = videoUrl;
       video.addEventListener("loadeddata", () => {
-        video.currentTime = startTime;
+        video.currentTime = lastPosition || 0;
         setBuffering(false);
       });
     }
@@ -112,6 +99,15 @@ export default function VideoPlayer() {
       }
     };
   }, [videoUrl]);
+
+  /* ------------------------------------
+     4️⃣ Change quality manually
+  ------------------------------------ */
+  const changeQuality = (level) => {
+    if (!hlsRef.current) return;
+    hlsRef.current.currentLevel = level; // -1 = Auto
+    setCurrentLevel(level);
+  };
 
   /* ------------------------------------
      5️⃣ Send progress
@@ -145,17 +141,22 @@ export default function VideoPlayer() {
         <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
 
           {/* Quality Selector */}
-          <div className="absolute top-3 right-3 z-10">
-            <select
-              value={quality}
-              onChange={(e) => setQuality(e.target.value)}
-              className="bg-black/70 text-white text-sm px-3 py-1 rounded"
-            >
-              <option value="480p">480p</option>
-              <option value="720p">720p</option>
-              <option value="1080p">1080p</option>
-            </select>
-          </div>
+          {levels.length > 0 && (
+            <div className="absolute top-3 right-3 z-10">
+              <select
+                value={currentLevel}
+                onChange={(e) => changeQuality(Number(e.target.value))}
+                className="bg-black/70 text-white text-sm px-3 py-1 rounded"
+              >
+                <option value={-1}>Auto</option>
+                {levels.map((l, i) => (
+                  <option key={i} value={i}>
+                    {l.height}p
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Buffering Overlay */}
           {buffering && (
@@ -168,7 +169,6 @@ export default function VideoPlayer() {
             ref={videoRef}
             controls
             playsInline
-            muted
             preload="auto"
             onWaiting={() => setBuffering(true)}
             onPlaying={() => setBuffering(false)}

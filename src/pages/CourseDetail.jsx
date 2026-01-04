@@ -406,16 +406,22 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
         <div className="bg-slate-50 border rounded-xl p-6 w-full lg:w-80 flex flex-col justify-between">
           <div>
-            <p className="text-sm text-slate-500 mb-1">Course Fee</p>
-            <p className="text-3xl font-bold text-indigo-600">
-              ₹{course.price}
-            </p>
-          </div>
+  {!course.is_enrolled && (
+    <>
+      <p className="text-sm text-slate-500 mb-1">Course Fee</p>
+      <p className="text-3xl font-bold text-indigo-600">
+        ₹{course.price}
+      </p>
+    </>
+  )}
+</div>
+
+
 
           <div className="mt-6 space-y-3">
             {course.is_enrolled ? (
-              <span className="block text-center bg-emerald-100 text-emerald-700 py-2 rounded-full font-medium">
-                ✓ Enrolled
+              <span className="">
+                {/* ✓ Enrolled */}
               </span>
             ) : (
               <button

@@ -59,7 +59,7 @@ function Home() {
     },
     {
       title: "Business Meets Engineering",
-      sub: "Bekola connects your business vision with clean, modern code.",
+      sub: "Nexston connects your business vision with clean, modern code.",
       img: "https://images.pexels.com/photos/3184296/pexels-photo-3184296.jpeg",
     },
     {
@@ -86,13 +86,13 @@ function Home() {
       img: "https://images.pexels.com/photos/3183186/pexels-photo-3183186.jpeg",
     },
     {
-      title: "Cross-functional Collaboration",
-      sub: "We embed students into product teams and teach real-world collaboration.",
+      title: "Collaborative IT Solutions",
+      sub: "Cross-disciplinary teams delivering efficient, secure, and scalable digital products.",
       img: "https://images.pexels.com/photos/3182763/pexels-photo-3182763.jpeg",
     },
     {
-      title: "Mentorship & Real Deliverables",
-      sub: "Mentored internships, code reviews, and production-like delivery cycles.",
+      title: "Engineering Excellence & Delivery",
+      sub: "Expert-led development, quality assurance, and deployment-ready solutions built to industry standards.",
       img: "https://images.pexels.com/photos/3182826/pexels-photo-3182826.jpeg",
     },
   ];
@@ -230,7 +230,7 @@ useEffect(() => {
       <img
         src={loadingImg}
         alt="Loading"
-        className="w-40 md:w-56"
+        className="w-40 md:w-56 animate-pulse"
       />
     </div>
   );
@@ -518,85 +518,73 @@ useEffect(() => {
       {/* Footer */}
 <footer className="bg-slate-900 text-gray-300">
   <div className="max-w-7xl mx-auto px-6 py-10">
-    
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+
+    {/* MAIN GRID */}
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
 
       {/* Company Info */}
-      <div>
-  <h4 className="text-lg font-semibold text-white mb-3 ">
-    Nexston Corporations Pvt Ltd
-  </h4>
+      <div className="max-w-sm">
+        <h4 className="text-lg font-semibold text-white mb-3 text-left">
+          Nexston Corporations Pvt Ltd
+        </h4>
 
-  <p className="text-sm text-gray-400 leading-relaxed">
-  Nexston Corporations Pvt Ltd delivers enterprise software solutions,
-  digital engineering services, and industry-aligned skilling programs
-  focused on practical, real-world learning.
-</p>
+        <p className="text-sm text-gray-400 leading-relaxed text-left">
+          Nexston Corporations Pvt Ltd delivers enterprise software solutions,
+          digital engineering services, and industry-aligned skilling programs
+          focused on practical, real-world learning.
+        </p>
 
+        <p className="mt-3 text-sm text-gray-500 leading-relaxed text-left">
+          All certificates issued by Nexston can be verified through our official
+          certificate verification portal.
+        </p>
 
-  <p className="mt-3 text-sm text-gray-500 leading-relaxed">
-    All certificates issued by Nexston can be verified through our official
-certificate verification portal.
-
-  </p>
-
-  <Link
-    to="/verify-certificate"
-    className="mt-3 inline-block text-sm font-medium text-gray-300 hover:text-white underline underline-offset-4 "
-  >
-    Verify Certificate
-  </Link>
-</div>
-
-
+        <Link
+          to="/verify-certificate"
+          className="mt-3 inline-block text-sm font-medium text-gray-300 hover:text-white underline underline-offset-4"
+        >
+          Verify Certificate
+        </Link>
+      </div>
 
       {/* Address */}
-      <div>
-  <h4 className="text-lg font-semibold text-white mb-3 ">
-    Corporate Office
-  </h4>
+      <div className="max-w-sm">
+        <h4 className="text-lg font-semibold text-white mb-3 text-left">
+          Corporate Office
+        </h4>
 
-  <p className="text-sm text-gray-400 leading-relaxed">
-    No. 4/461, 2nd Floor, Suite #697,<br />
-    Valamkottil Towers, Judgemukku,<br />
-    Kakkanad, Kochi – 682021<br /><br />
+        <p className="text-sm text-gray-400 leading-relaxed text-left">
+          No. 4/461, 2nd Floor, Suite #697,<br />
+          Valamkottil Towers, Judgemukku,<br />
+          Kakkanad, Kochi – 682021<br /><br />
 
-    Email:{" "}
-    <a
-      href="mailto:info@nexston.in"
-      className="hover:text-white"
-    >
-      info@nexston.in
-    </a>
-    <br />
+          Email:{" "}
+          <a href="mailto:info@nexston.in" className="hover:text-white">
+            info@nexston.in
+          </a>
+          <br />
 
-    Phone:{" "}
-    <a
-      href="tel:+9181299 19550"
-      className="hover:text-white"
-    >
-      +91 81299 19550
-    </a>
-  </p>
-</div>
-
+          Phone:{" "}
+          <a href="tel:+918129919550" className="hover:text-white">
+            +91 81299 19550
+          </a>
+        </p>
+      </div>
 
       {/* Social Links */}
-      <div>
-        <h4 className="text-lg font-semibold text-white mb-3 ">
+      <div className="max-w-sm">
+        <h4 className="text-lg font-semibold text-white mb-3 text-left">
           Connect With Us
         </h4>
 
-        <div className="flex items-center gap-5 text-xl">
-
+        <div className="flex gap-5 text-xl mt-1">
           <a
             href="https://www.instagram.com/"
             target="_blank"
             rel="noreferrer"
             className="hover:text-pink-500 transition"
-            aria-label="Instagram"
           >
-<i className="fa-brands fa-instagram"></i>
+            <i className="fa-brands fa-instagram"></i>
           </a>
 
           <a
@@ -604,7 +592,6 @@ certificate verification portal.
             target="_blank"
             rel="noreferrer"
             className="hover:text-blue-500 transition"
-            aria-label="Facebook"
           >
             <i className="fab fa-facebook-f" />
           </a>
@@ -614,7 +601,6 @@ certificate verification portal.
             target="_blank"
             rel="noreferrer"
             className="hover:text-white transition"
-            aria-label="X"
           >
             <i className="fab fa-x-twitter" />
           </a>
@@ -624,7 +610,6 @@ certificate verification portal.
             target="_blank"
             rel="noreferrer"
             className="hover:text-blue-400 transition"
-            aria-label="LinkedIn"
           >
             <i className="fab fa-linkedin-in" />
           </a>
@@ -634,12 +619,13 @@ certificate verification portal.
     </div>
 
     {/* Bottom Bar */}
-    <div className="border-t border-slate-700 mt-8 pt-6 text-center text-sm text-gray-400">
+    <div className="border-t border-slate-700 mt-10 pt-6 text-center text-sm text-gray-400">
       © {new Date().getFullYear()} Nexston Corporations Pvt Ltd. All rights reserved.
     </div>
 
   </div>
 </footer>
+
     </div>
   );
 }
