@@ -14,60 +14,56 @@ export default function VideoPlayer() {
   const [buffering, setBuffering] = useState(true);
   const [lastPosition, setLastPosition] = useState(0);
 
-  const [levels, setLevels] = useState([]); // available qualities
-  const [currentLevel, setCurrentLevel] = useState(-1); // -1 = Auto
+  const [levels, setLevels] = useState([]);
+  const [currentLevel, setCurrentLevel] = useState(-1);
 
-  /* ------------------------------------
-     1️⃣ Fetch video URL (master.m3u8)
-  ------------------------------------ */
+  /* -----------------------------
+     1️⃣ Fetch video URL
+  ----------------------------- */
   useEffect(() => {
-    api.get(`/courses/${courseId}/videos/${videoId}/`).then((res) => {
-      setVideoUrl(res.data.video_url); // MUST be master.m3u8
-    });
+    api.get(`/courses/${courseId}/videos/${videoId}/`)
+      .then(res => setVideoUrl(res.data.video_url));
   }, [courseId, videoId]);
 
-  /* ------------------------------------
+  /* -----------------------------
      2️⃣ Fetch last progress
-  ------------------------------------ */
+  ----------------------------- */
   useEffect(() => {
-    api
-      .get(`/courses/${courseId}/videos/${videoId}/progress/`)
-      .then((res) => {
-        if (res.data.last_position) {
+    api.get(`/courses/${courseId}/videos/${videoId}/progress/`)
+      .then(res => {
+        if (res.data.last_position)
           setLastPosition(res.data.last_position);
-        }
       });
   }, [courseId, videoId]);
 
-  /* ------------------------------------
-     3️⃣ Setup HLS Player
-  ------------------------------------ */
+  /* -----------------------------
+     3️⃣ Setup Player (DESKTOP + MOBILE)
+  ----------------------------- */
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return;
 
     const video = videoRef.current;
+    setBuffering(true);
 
-    // cleanup old instance
     if (hlsRef.current) {
       hlsRef.current.destroy();
       hlsRef.current = null;
     }
 
-    setBuffering(true);
-
+    /* -------- DESKTOP (hls.js) -------- */
     if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
-        startLevel: -1, // AUTO
+        startLevel: 0,                // 👈 mobile-safe
+        capLevelToPlayerSize: true,
       });
 
       hls.loadSource(videoUrl);
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        setLevels(hls.levels); // available qualities
+        setLevels(hls.levels);
         video.currentTime = lastPosition || 0;
-        video.play().catch(() => {});
       });
 
       hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
@@ -83,12 +79,22 @@ export default function VideoPlayer() {
       });
 
       hlsRef.current = hls;
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      // Safari (native HLS)
+    }
+
+    /* -------- MOBILE SAFARI / ANDROID -------- */
+    else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = videoUrl;
-      video.addEventListener("loadeddata", () => {
+
+      video.addEventListener("loadedmetadata", () => {
         video.currentTime = lastPosition || 0;
+      });
+
+      video.addEventListener("playing", () => {
         setBuffering(false);
+      });
+
+      video.addEventListener("waiting", () => {
+        setBuffering(true);
       });
     }
 
@@ -98,20 +104,20 @@ export default function VideoPlayer() {
         hlsRef.current = null;
       }
     };
-  }, [videoUrl]);
+  }, [videoUrl, lastPosition]);
 
-  /* ------------------------------------
-     4️⃣ Change quality manually
-  ------------------------------------ */
+  /* -----------------------------
+     4️⃣ Change quality
+  ----------------------------- */
   const changeQuality = (level) => {
     if (!hlsRef.current) return;
-    hlsRef.current.currentLevel = level; // -1 = Auto
+    hlsRef.current.currentLevel = level;
     setCurrentLevel(level);
   };
 
-  /* ------------------------------------
+  /* -----------------------------
      5️⃣ Send progress
-  ------------------------------------ */
+  ----------------------------- */
   const sendProgress = (force = false) => {
     if (!videoRef.current) return;
 
@@ -125,22 +131,18 @@ export default function VideoPlayer() {
     });
   };
 
-  /* ------------------------------------
+  /* -----------------------------
      UI
-  ------------------------------------ */
+  ----------------------------- */
   return (
     <div className="min-h-screen bg-white px-4 py-6">
-      <Link
-        to={`/course/${courseId}`}
-        className="mb-4 inline-block text-sm text-indigo-600"
-      >
+      <Link to={`/course/${courseId}`} className="mb-4 inline-block text-sm text-indigo-600">
         ← Back
       </Link>
 
       <div className="mx-auto max-w-6xl w-full md:w-3/4">
         <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
 
-          {/* Quality Selector */}
           {levels.length > 0 && (
             <div className="absolute top-3 right-3 z-10">
               <select
@@ -150,15 +152,12 @@ export default function VideoPlayer() {
               >
                 <option value={-1}>Auto</option>
                 {levels.map((l, i) => (
-                  <option key={i} value={i}>
-                    {l.height}p
-                  </option>
+                  <option key={i} value={i}>{l.height}p</option>
                 ))}
               </select>
             </div>
           )}
 
-          {/* Buffering Overlay */}
           {buffering && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 text-white">
               Loading…
@@ -166,25 +165,24 @@ export default function VideoPlayer() {
           )}
 
           <video
-  ref={videoRef}
-  controls
-  playsInline
-  preload="auto"
-  onLoadedMetadata={() => {
-    const d = Math.floor(videoRef.current.duration);
-    if (d > 0) {
-      api.post(
-        `/courses/${courseId}/videos/${videoId}/duration/`,
-        { duration: d }
-      );
-    }
-  }}
-  onTimeUpdate={() => sendProgress(false)}
-  onPause={() => sendProgress(true)}
-  onEnded={() => sendProgress(true)}
-  className="w-full h-full object-contain"
-/>
-
+            ref={videoRef}
+            controls
+            playsInline
+            preload="metadata"
+            onLoadedMetadata={() => {
+              const d = Math.floor(videoRef.current.duration);
+              if (d > 0) {
+                api.post(
+                  `/courses/${courseId}/videos/${videoId}/duration/`,
+                  { duration: d }
+                );
+              }
+            }}
+            onTimeUpdate={() => sendProgress(false)}
+            onPause={() => sendProgress(true)}
+            onEnded={() => sendProgress(true)}
+            className="w-full h-full object-contain"
+          />
         </div>
       </div>
     </div>

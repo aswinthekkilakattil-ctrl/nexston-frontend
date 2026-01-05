@@ -1,6 +1,63 @@
+import { useState } from "react";
+import axios from "axios";
 import { FiMail, FiPhone, FiMapPin } from "react-icons/fi";
 
+const API_BASE = import.meta.env.VITE_API_BASE;
+
 function Contact() {
+
+  const [formData, setFormData] = useState({
+    full_name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+
+    try {
+      const res = await axios.post(
+        `${API_BASE}/contactus/`,
+        formData
+      );
+
+      // backend message shown directly
+      setMessage(
+        res.data.message ||
+        "Successfully sent. Our team will contact you."
+      );
+
+      // reset form
+      setFormData({
+        full_name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+
+    } catch (err) {
+      setMessage(
+        err.response?.data?.message ||
+        "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 px-6 py-16">
       <div className="max-w-6xl mx-auto">
@@ -32,7 +89,6 @@ function Contact() {
             </p>
 
             <div className="space-y-6 text-slate-700">
-
               <div className="flex items-start gap-4">
                 <FiMail className="text-indigo-600 text-xl mt-1" />
                 <div>
@@ -83,15 +139,18 @@ function Contact() {
               Send Us a Message
             </h2>
 
-            <form className="space-y-5">
+            <form className="space-y-5" onSubmit={handleSubmit}>
               <div>
                 <label className="block text-sm font-medium text-slate-700">
                   Full Name
                 </label>
                 <input
                   type="text"
-                  placeholder="Your name"
+                  name="full_name"
+                  value={formData.full_name}
+                  onChange={handleChange}
                   className="w-full mt-1 p-3 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
                 />
               </div>
 
@@ -101,8 +160,11 @@ function Contact() {
                 </label>
                 <input
                   type="email"
-                  placeholder="your@email.com"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
                   className="w-full mt-1 p-3 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
                 />
               </div>
 
@@ -112,8 +174,11 @@ function Contact() {
                 </label>
                 <input
                   type="text"
-                  placeholder="Project / Service / Inquiry"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
                   className="w-full mt-1 p-3 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
                 />
               </div>
 
@@ -123,16 +188,26 @@ function Contact() {
                 </label>
                 <textarea
                   rows="5"
-                  placeholder="Tell us about your requirement..."
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
                   className="w-full mt-1 p-3 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
                 ></textarea>
               </div>
 
+              {message && (
+                <p className="text-center text-sm font-medium text-green-600">
+                  {message}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition"
+                disabled={loading}
+                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition disabled:opacity-60"
               >
-                Send Message
+                {loading ? "Sending..." : "Send Message"}
               </button>
             </form>
           </div>
