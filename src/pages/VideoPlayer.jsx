@@ -9,6 +9,7 @@ export default function VideoPlayer() {
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
   const lastSentRef = useRef(0);
+  const hasSeekedRef = useRef(false); // 👈 IMPORTANT
 
   const [videoUrl, setVideoUrl] = useState(null);
   const [buffering, setBuffering] = useState(true);
@@ -21,29 +22,33 @@ export default function VideoPlayer() {
      1️⃣ Fetch video URL
   ----------------------------- */
   useEffect(() => {
-    api.get(`/courses/${courseId}/videos/${videoId}/`)
-      .then(res => setVideoUrl(res.data.video_url));
+    api
+      .get(`/courses/${courseId}/videos/${videoId}/`)
+      .then((res) => setVideoUrl(res.data.video_url));
   }, [courseId, videoId]);
 
   /* -----------------------------
      2️⃣ Fetch last progress
   ----------------------------- */
   useEffect(() => {
-    api.get(`/courses/${courseId}/videos/${videoId}/progress/`)
-      .then(res => {
-        if (res.data.last_position)
+    api
+      .get(`/courses/${courseId}/videos/${videoId}/progress/`)
+      .then((res) => {
+        if (res.data.last_position) {
           setLastPosition(res.data.last_position);
+        }
       });
   }, [courseId, videoId]);
 
   /* -----------------------------
-     3️⃣ Setup Player (DESKTOP + MOBILE)
+     3️⃣ Setup Player (NO SEEK HERE)
   ----------------------------- */
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return;
 
     const video = videoRef.current;
     setBuffering(true);
+    hasSeekedRef.current = false;
 
     if (hlsRef.current) {
       hlsRef.current.destroy();
@@ -54,7 +59,7 @@ export default function VideoPlayer() {
     if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
-        startLevel: 0,                // 👈 mobile-safe
+        startLevel: 0,
         capLevelToPlayerSize: true,
       });
 
@@ -63,7 +68,6 @@ export default function VideoPlayer() {
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         setLevels(hls.levels);
-        video.currentTime = lastPosition || 0;
       });
 
       hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
@@ -85,10 +89,6 @@ export default function VideoPlayer() {
     else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = videoUrl;
 
-      video.addEventListener("loadedmetadata", () => {
-        video.currentTime = lastPosition || 0;
-      });
-
       video.addEventListener("playing", () => {
         setBuffering(false);
       });
@@ -104,10 +104,32 @@ export default function VideoPlayer() {
         hlsRef.current = null;
       }
     };
-  }, [videoUrl, lastPosition]);
+  }, [videoUrl]);
 
   /* -----------------------------
-     4️⃣ Change quality
+     4️⃣ SEEK ONLY AFTER USER PRESSES PLAY
+     (THIS FIXES MOBILE)
+  ----------------------------- */
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const onFirstPlay = () => {
+      if (!hasSeekedRef.current && lastPosition > 0) {
+        video.currentTime = lastPosition;
+        hasSeekedRef.current = true;
+      }
+    };
+
+    video.addEventListener("play", onFirstPlay);
+
+    return () => {
+      video.removeEventListener("play", onFirstPlay);
+    };
+  }, [lastPosition]);
+
+  /* -----------------------------
+     5️⃣ Change quality
   ----------------------------- */
   const changeQuality = (level) => {
     if (!hlsRef.current) return;
@@ -116,7 +138,7 @@ export default function VideoPlayer() {
   };
 
   /* -----------------------------
-     5️⃣ Send progress
+     6️⃣ Send progress
   ----------------------------- */
   const sendProgress = (force = false) => {
     if (!videoRef.current) return;
@@ -136,23 +158,29 @@ export default function VideoPlayer() {
   ----------------------------- */
   return (
     <div className="min-h-screen bg-white px-4 py-6">
-      <Link to={`/course/${courseId}`} className="mb-4 inline-block text-sm text-indigo-600">
+      <Link
+        to={`/course/${courseId}`}
+        className="mb-4 inline-block text-sm text-indigo-600"
+      >
         ← Back
       </Link>
 
       <div className="mx-auto max-w-6xl w-full md:w-3/4">
         <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
-
           {levels.length > 0 && (
             <div className="absolute top-3 right-3 z-10">
               <select
                 value={currentLevel}
-                onChange={(e) => changeQuality(Number(e.target.value))}
+                onChange={(e) =>
+                  changeQuality(Number(e.target.value))
+                }
                 className="bg-black/70 text-white text-sm px-3 py-1 rounded"
               >
                 <option value={-1}>Auto</option>
                 {levels.map((l, i) => (
-                  <option key={i} value={i}>{l.height}p</option>
+                  <option key={i} value={i}>
+                    {l.height}p
+                  </option>
                 ))}
               </select>
             </div>
