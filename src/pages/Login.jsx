@@ -134,6 +134,15 @@ function Login() {
             >
               {loading ? "Signing in..." : "Sign In"}
             </button>
+            {/* Forgot password */}
+<div className="text-left mt-2">
+  <Link
+    to="/forget-password"
+    className="text-sm text-indigo-600 hover:text-indigo-800 hover:underline font-medium"
+  >
+    Forgot password?
+  </Link>
+</div>
           </form>
         </div>
       </div>

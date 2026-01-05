@@ -15,7 +15,7 @@ import "./Home.css";   // 👈 THIS links the CSS
 
 
 import { useAuth } from "../contexts/AuthContext";
-import loadingImg from "../assets/loading.png";
+import bekolalogo from "../assets/bekola-logo.png";
 import AIChatWidget from "../components/AIChatWidget";
 import { useSwiper } from "swiper/react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
@@ -228,7 +228,7 @@ useEffect(() => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
       <img
-        src={loadingImg}
+        src={bekolalogo}
         alt="Loading"
         className="w-40 md:w-56 animate-pulse"
       />
@@ -271,7 +271,7 @@ useEffect(() => {
           <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 stat-gradient">Latest at Nexston</span>
           <div className="overflow-hidden flex-1">
             <div className="animate-marquee whitespace-nowrap flex gap-10 text-sm text-gray-700">
-              <span>🚀 Launch: AI-enabled internship projects — 2025 batch.</span>
+              <span>🚀 Launch: AI-enabled internship projects — 2026 batch.</span>
               <span>🤝 Partnership: Dubai startups collaboration program.</span>
               <span>🔐 New Cyber Security track for colleges.</span>
               <span>📣 Corporate skilling seats open — enquire now.</span>
@@ -474,7 +474,7 @@ useEffect(() => {
       <section className="py-16 stat-gradient-background text-white text-center">
   <div className="max-w-4xl mx-auto px-6">
     <h3 className="text-3xl md:text-4xl font-bold mb-4">
-      Internship Program 2025
+      Internship Program 2026
     </h3>
 
     <p className="mb-6">

@@ -61,7 +61,7 @@ export default function MyCertificates() {
           My Certificates
         </h1>
         <p className="text-sm text-gray-500 mt-1">
-          Download certificates for completed courses
+          Download certificates for completed programs
         </p>
       </div>
 

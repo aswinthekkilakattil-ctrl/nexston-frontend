@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Hls from "hls.js";
+import Plyr from "plyr";
+import "plyr/dist/plyr.css";
 import api from "../services/api";
 
 export default function VideoPlayer() {
@@ -8,15 +10,13 @@ export default function VideoPlayer() {
 
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
+  const plyrRef = useRef(null);
+
   const lastSentRef = useRef(0);
-  const hasSeekedRef = useRef(false); // 👈 IMPORTANT
+  const hasSeekedRef = useRef(false);
 
   const [videoUrl, setVideoUrl] = useState(null);
-  const [buffering, setBuffering] = useState(true);
   const [lastPosition, setLastPosition] = useState(0);
-
-  const [levels, setLevels] = useState([]);
-  const [currentLevel, setCurrentLevel] = useState(-1);
 
   /* -----------------------------
      1️⃣ Fetch video URL
@@ -24,7 +24,10 @@ export default function VideoPlayer() {
   useEffect(() => {
     api
       .get(`/courses/${courseId}/videos/${videoId}/`)
-      .then((res) => setVideoUrl(res.data.video_url));
+      .then((res) => {
+        console.log("VIDEO URL:", res.data.video_url);
+        setVideoUrl(res.data.video_url);
+      });
   }, [courseId, videoId]);
 
   /* -----------------------------
@@ -41,25 +44,28 @@ export default function VideoPlayer() {
   }, [courseId, videoId]);
 
   /* -----------------------------
-     3️⃣ Setup Player (NO SEEK HERE)
+     3️⃣ Setup HLS + PLYR
   ----------------------------- */
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return;
 
     const video = videoRef.current;
-    setBuffering(true);
-    hasSeekedRef.current = false;
 
+    // cleanup old instances
+    if (plyrRef.current) {
+      plyrRef.current.destroy();
+      plyrRef.current = null;
+    }
     if (hlsRef.current) {
       hlsRef.current.destroy();
       hlsRef.current = null;
     }
 
-    /* -------- DESKTOP (hls.js) -------- */
+    let hls;
+
     if (Hls.isSupported()) {
-      const hls = new Hls({
+      hls = new Hls({
         enableWorker: true,
-        startLevel: 0,
         capLevelToPlayerSize: true,
       });
 
@@ -67,38 +73,67 @@ export default function VideoPlayer() {
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        setLevels(hls.levels);
-      });
+        const qualities = hls.levels.map((l) => l.height);
 
-      hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
-        setCurrentLevel(data.level);
-      });
+        console.log("AVAILABLE QUALITIES:", qualities);
 
-      hls.on(Hls.Events.FRAG_BUFFERED, () => {
-        setBuffering(false);
-      });
+        // init plyr AFTER manifest
+        const player = new Plyr(video, {
+          controls: [
+            "play",
+            "progress",
+            "current-time",
+            "mute",
+            "volume",
+            "captions",
+            "settings",
+            "fullscreen",
+          ],
+          settings: ["quality", "captions"],
+          captions: { active: true, update: true },
+          quality: {
+            default: qualities[qualities.length - 1],
+            options: qualities,
+            forced: true,
+            onChange: (newQuality) => {
+              const levelIndex = hls.levels.findIndex(
+                (l) => l.height === newQuality
+              );
+              console.log("QUALITY CHANGED TO:", newQuality);
+              hls.currentLevel = levelIndex;
+            },
+          },
+        });
 
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        console.error("HLS ERROR:", data);
+        plyrRef.current = player;
       });
 
       hlsRef.current = hls;
-    }
-
-    /* -------- MOBILE SAFARI / ANDROID -------- */
-    else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      // Safari native HLS
       video.src = videoUrl;
 
-      video.addEventListener("playing", () => {
-        setBuffering(false);
+      const player = new Plyr(video, {
+        controls: [
+          "play",
+          "progress",
+          "current-time",
+          "mute",
+          "volume",
+          "captions",
+          "fullscreen",
+        ],
+        captions: { active: true, update: true },
       });
 
-      video.addEventListener("waiting", () => {
-        setBuffering(true);
-      });
+      plyrRef.current = player;
     }
 
     return () => {
+      if (plyrRef.current) {
+        plyrRef.current.destroy();
+        plyrRef.current = null;
+      }
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
@@ -107,43 +142,32 @@ export default function VideoPlayer() {
   }, [videoUrl]);
 
   /* -----------------------------
-     4️⃣ SEEK ONLY AFTER USER PRESSES PLAY
-     (THIS FIXES MOBILE)
+     4️⃣ Resume playback
   ----------------------------- */
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const onFirstPlay = () => {
+    const onPlay = () => {
       if (!hasSeekedRef.current && lastPosition > 0) {
+        console.log("RESUME TO:", lastPosition);
         video.currentTime = lastPosition;
         hasSeekedRef.current = true;
       }
     };
 
-    video.addEventListener("play", onFirstPlay);
-
-    return () => {
-      video.removeEventListener("play", onFirstPlay);
-    };
+    video.addEventListener("play", onPlay);
+    return () => video.removeEventListener("play", onPlay);
   }, [lastPosition]);
 
   /* -----------------------------
-     5️⃣ Change quality
-  ----------------------------- */
-  const changeQuality = (level) => {
-    if (!hlsRef.current) return;
-    hlsRef.current.currentLevel = level;
-    setCurrentLevel(level);
-  };
-
-  /* -----------------------------
-     6️⃣ Send progress
+     5️⃣ Save progress
   ----------------------------- */
   const sendProgress = (force = false) => {
-    if (!videoRef.current) return;
+    const video = videoRef.current;
+    if (!video) return;
 
-    const currentTime = Math.floor(videoRef.current.currentTime);
+    const currentTime = Math.floor(video.currentTime);
     if (!force && currentTime - lastSentRef.current < 5) return;
 
     lastSentRef.current = currentTime;
@@ -166,51 +190,27 @@ export default function VideoPlayer() {
       </Link>
 
       <div className="mx-auto max-w-6xl w-full md:w-3/4">
-        <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
-          {levels.length > 0 && (
-            <div className="absolute top-3 right-3 z-10">
-              <select
-                value={currentLevel}
-                onChange={(e) =>
-                  changeQuality(Number(e.target.value))
-                }
-                className="bg-black/70 text-white text-sm px-3 py-1 rounded"
-              >
-                <option value={-1}>Auto</option>
-                {levels.map((l, i) => (
-                  <option key={i} value={i}>
-                    {l.height}p
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {buffering && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/60 text-white">
-              Loading…
-            </div>
-          )}
-
+        <div className="aspect-video bg-black rounded-xl overflow-hidden">
           <video
             ref={videoRef}
-            controls
+            crossOrigin="anonymous"
             playsInline
             preload="metadata"
-            onLoadedMetadata={() => {
-              const d = Math.floor(videoRef.current.duration);
-              if (d > 0) {
-                api.post(
-                  `/courses/${courseId}/videos/${videoId}/duration/`,
-                  { duration: d }
-                );
-              }
-            }}
             onTimeUpdate={() => sendProgress(false)}
             onPause={() => sendProgress(true)}
             onEnded={() => sendProgress(true)}
-            className="w-full h-full object-contain"
-          />
+            className="w-full h-full"
+          >
+            {videoUrl && (
+              <track
+                kind="subtitles"
+                label="English"
+                srcLang="en"
+                src={videoUrl.replace("master.m3u8", "VideoProject.vtt")}
+                default
+              />
+            )}
+          </video>
         </div>
       </div>
     </div>

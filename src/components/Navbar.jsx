@@ -145,7 +145,9 @@ function Navbar() {
 
           <MobileLink to="/" onClick={() => setMenuOpen(false)}>Home</MobileLink>
 
-          <MobileLink onClick={handleApply}>Internship</MobileLink>
+          <MobileLink onClick={handleApply}>Careers</MobileLink>
+          <MobileLink to="/contact">Contact Us</MobileLink>
+
 
           {/* <MobileLink to="/verify-certificate" onClick={() => setMenuOpen(false)}>
             Verify Certificate
