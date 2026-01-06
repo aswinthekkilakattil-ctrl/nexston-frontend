@@ -24,6 +24,10 @@ import Support from "./pages/Support";
 import Contact from "./pages/Contact";
 import VideoUpload from "./pages/AdminVideoUploadPage";
 import ForgotPassword from "./pages/ForgotPassword";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsAndConditions from "./pages/TermsAndConditions";
+import RefundPolicy from "./pages/RefundPolicy";
+import ShippingPolicy from "./pages/ShippingPolicy";
 
 // ===============================
 // Private Route Wrapper
@@ -143,6 +147,11 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/videoupload" element={<VideoUpload />} />
             <Route path="/forget-password" element={<ForgotPassword />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+            <Route path="/refund-policy" element={<RefundPolicy />} />
+            <Route path="/shipping-policy" element={<ShippingPolicy />} />
+
 
 
 

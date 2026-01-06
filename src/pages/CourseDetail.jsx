@@ -24,6 +24,8 @@ export default function CourseDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const API_BASE = import.meta.env.VITE_API_BASE;
+
   
 
 
@@ -47,6 +49,8 @@ const [videoMeta, setVideoMeta] = useState({});
 const [videoProgress, setVideoProgress] = useState({});
 const [treeByVideo, setTreeByVideo] = useState({});
 const [attachmentLoading, setAttachmentLoading] = useState({});
+const [testStatusMap, setTestStatusMap] = useState({});
+
 
 
 
@@ -247,24 +251,46 @@ const fetchContents = async () => {
   // TEST ATTEMPTS
   // ------------------------------
   useEffect(() => {
-    if (!modules.length) return;
+  if (!moduleProgress.length) return;
 
-    const map = {};
-    Promise.all(
-      modules.map(async (item) => {
-        if (item.item_type === "test") {
-          try {
-            const res = await api.get(
-              `/courses/${id}/tests/${item.item_id}/`
-            );
-            map[item.item_id] = res.data.attempted;
-          } catch {
-            map[item.item_id] = false;
-          }
-        }
+  const map = {};
+
+  Promise.all(
+    moduleProgress
+      .filter((item) => item.item_type === "test" && item.test_id)
+      .map((item) => {
+        return api
+          .get(`/courses/${id}/tests/${item.test_id}/status/`)
+          .then((res) => {
+            map[item.test_id] = res.data;
+          })
+          .catch(() => {
+            map[item.test_id] = {
+              attempted: false,
+              passed: false,
+            };
+          });
       })
-    ).then(() => setAttemptedTests(map));
-  }, [modules, id]);
+  ).then(() => {
+    setTestStatusMap(map);
+  });
+}, [moduleProgress, id]);
+
+
+
+
+  // ------------------------------
+  // START TEST
+  // ------------------------------
+const handleStartTest = (testId) => {
+  const status = testStatusMap[testId];
+
+  // ❌ block only if PASSED
+  if (status?.passed) return;
+
+  navigate(`/courses/${id}/tests/${testId}`);
+};
+
 
   // ------------------------------
   // GITHUB STATUS
@@ -281,26 +307,45 @@ const fetchContents = async () => {
   const submitGithubLink = async () => {
   if (savedGithubLink || isSubmitting) return;
 
-  if (!githubLink.trim()) {
+  const allowedLinks = [
+    "https://github.com/Badhranachu/course-app-backend",
+    "https://github.com/Badhranachu/course-app-backend.git",
+  ];
+
+  const link = githubLink.trim();
+
+  // ❌ Empty check
+  if (!link) {
     alert("Github link is required");
     return;
   }
 
+  // ❌ Strict validation
+  if (!allowedLinks.includes(link)) {
+  Swal.fire({
+    icon: "error",
+    title: "Invalid GitHub Link",
+    text: "Please provide the correct GitHub repository URL.",
+    confirmButtonText: "OK",
+  });
+  return; // ❌ STOP submission
+}
   try {
     setIsSubmitting(true); // 🔒 lock button
 
     await api.post(`/certificate/github-link/${id}/`, {
-      github_link: githubLink.trim(),
+      github_link: link,
     });
 
-    setSavedGithubLink(githubLink.trim());
+    setSavedGithubLink(link);
     setGithubLink("");
   } catch (err) {
     alert("Failed to submit Github link");
   } finally {
-    setIsSubmitting(false); // 🔓 unlock only after response
+    setIsSubmitting(false); // 🔓 unlock after response
   }
 };
+
 
   // ------------------------------
   // ATTACHMENTS
@@ -331,13 +376,48 @@ const loadAttachmentTree = async (videoId) => {
     setFileContent(res.data.content);
   };
 
-  // ------------------------------
-  // START TEST
-  // ------------------------------
-  const handleStartTest = (testId) => {
-    if (attemptedTests[testId]) return;
-    navigate(`/courses/${id}/tests/${testId}`);
-  };
+// const downloadAttachment = async (videoId) => {
+//   const token = localStorage.getItem("token"); // 🔴 MUST match login
+
+//   console.log("DOWNLOAD TOKEN:", token);
+
+//   if (!token) {
+//     alert("User not authenticated");
+//     return;
+//   }
+
+//   const res = await fetch(
+//     `/api/courses/${id}/videos/${videoId}/attachment-download/`,
+//     {
+//       method: "GET",
+//       headers: {
+//         Authorization: `Token ${token}`, // 🔴 correct for DRF
+//       },
+//     }
+//   );
+
+//   if (!res.ok) {
+//     console.error("Download failed:", res.status);
+//     return;
+//   }
+
+//   const blob = await res.blob();
+//   const url = window.URL.createObjectURL(blob);
+
+//   const a = document.createElement("a");
+//   a.href = url;
+//   a.download = `video_${videoId}_attachments.zip`;
+//   document.body.appendChild(a);
+//   a.click();
+//   a.remove();
+
+//   window.URL.revokeObjectURL(url);
+// };
+
+
+
+
+
 
 
   // ------------------------------
@@ -597,26 +677,49 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
         Loading files…
       </span>
     ) : (
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          loadAttachmentTree(item.video_id);
-        }}
-        className="text-sm font-medium text-indigo-600 hover:text-indigo-800 underline"
-      >
-        View Code Files
-      </button>
+      <div className="flex gap-4">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            loadAttachmentTree(item.video_id);
+          }}
+          className="text-sm font-medium text-indigo-600 hover:text-indigo-800 underline"
+        >
+          View Code Files
+        </button>
+
+        <button
+  onClick={(e) => {
+    e.stopPropagation();
+    window.open(
+      `/api/courses/${id}/videos/${item.video_id}/attachment-download/`,
+      "_blank"
+    );
+  }}
+  className="
+    inline-flex items-center gap-2
+    px-3 py-1.5
+    rounded-md
+    border border-slate-300
+    text-slate-700 text-sm font-medium
+    hover:bg-slate-100
+    transition
+  "
+>
+  ⬇️ Download
+</button>
+
+
+
+      </div>
     )
   ) : (
-    <span className="text-sm text-slate-400 italic">
-      No files
-    </span>
+    <span className="text-sm text-slate-400 italic">No files</span>
   )
 ) : (
-  <span className="text-sm text-slate-400 italic">
-    Checking files…
-  </span>
+  <span className="text-sm text-slate-400 italic">Checking files…</span>
 )}
+
 
 
 
@@ -647,18 +750,24 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
               ) : (
                 /* ---------- Test Button ---------- */
                 <button
-                  disabled={attemptedTests[item.test_id]}
-                  onClick={() => handleStartTest(item.test_id)}
-                  className={`px-5 py-2 rounded-lg text-white font-medium transition ${
-                    attemptedTests[item.test_id]
-                      ? "bg-slate-400 cursor-not-allowed"
-                      : "bg-emerald-600 hover:bg-emerald-700"
-                  }`}
-                >
-                  {attemptedTests[item.test_id]
-                    ? "Test Attempted"
-                    : "Start Test"}
-                </button>
+  disabled={testStatusMap[item.test_id]?.passed}
+  onClick={() => handleStartTest(item.test_id)}
+  className={`px-5 py-2 rounded-lg text-white font-medium transition ${
+    testStatusMap[item.test_id]?.passed
+      ? "bg-slate-400 cursor-not-allowed"
+      : testStatusMap[item.test_id]?.attempted
+      ? "bg-amber-600 hover:bg-amber-700"
+      : "bg-emerald-600 hover:bg-emerald-700"
+  }`}
+>
+  {testStatusMap[item.test_id]?.passed
+    ? "Test Attempted"
+    : testStatusMap[item.test_id]?.attempted
+    ? "Retest Needed"
+    : "Start Test"}
+</button>
+
+
               )}
             </div>
           )}
@@ -692,58 +801,60 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   </div>
 
   {!githubUnlocked ? (
-    /* 🔒 LOCKED STATE */
-    <div className="text-sm text-slate-500 flex items-center gap-2">
-      <span>Complete all course modules to unlock submission</span>
-    </div>
-  ) : (
-    /* 🔓 UNLOCKED STATE */
-    <>
+  /* 🔒 LOCKED STATE */
+  <div className="text-sm text-slate-500 flex items-center gap-2">
+    <span>Complete all course modules to unlock submission</span>
+  </div>
+) : (
+  <>
+    {/* ❌ HIDE INPUT COMPLETELY AFTER SUBMISSION */}
+    {!courseCompleted && (
       <input
-        value={savedGithubLink || githubLink}
+        value={githubLink}
         onChange={(e) => setGithubLink(e.target.value)}
-        disabled={courseCompleted}
         className="w-full border rounded-lg p-3 mb-3"
         placeholder="Paste your Github repository link"
       />
+    )}
 
-      <button
-  onClick={submitGithubLink}
-  disabled={courseCompleted || isSubmitting}
-  className={`relative px-6 py-3 rounded-lg text-white font-medium
-    flex items-center justify-center gap-2
-    transition-all duration-300
-    ${
-      courseCompleted
-        ? "bg-emerald-600"
-        : isSubmitting
-        ? "bg-indigo-500 cursor-not-allowed"
-        : "bg-indigo-600 hover:bg-indigo-700"
-    }`}
->
-  {/* ⏳ Loading */}
-  {isSubmitting && !courseCompleted && (
-    <>
-      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-      <span>Submitting…</span>
-    </>
-  )}
+    <button
+      onClick={submitGithubLink}
+      disabled={courseCompleted || isSubmitting}
+      className={`relative px-6 py-3 rounded-lg text-white font-medium
+        flex items-center justify-center gap-2
+        transition-all duration-300
+        ${
+          courseCompleted
+            ? "bg-emerald-600 cursor-default"
+            : isSubmitting
+            ? "bg-indigo-500 cursor-not-allowed"
+            : "bg-indigo-600 hover:bg-indigo-700"
+        }`}
+    >
+      {/* ⏳ Loading */}
+      {isSubmitting && !courseCompleted && (
+        <>
+          <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          <span>Submitting…</span>
+        </>
+      )}
 
-  {/* ✅ Success */}
-  {courseCompleted && (
-    <span className="flex items-center gap-2 animate-fade-in">
-      <span className="text-lg">✔</span>
-      Submitted
-    </span>
-  )}
+      {/* ✅ Submitted */}
+      {courseCompleted && (
+        <span className="flex items-center gap-2">
+          <span className="text-lg">✔</span>
+          Submitted
+        </span>
+      )}
 
-  {/* 🚀 Default */}
-  {!isSubmitting && !courseCompleted && (
-    <span>Submit Github Link</span>
-  )}
-</button>
-    </>
-  )}
+      {/* 🚀 Default */}
+      {!isSubmitting && !courseCompleted && (
+        <span>Submit Github Link</span>
+      )}
+    </button>
+  </>
+)}
+
 </div>
       {/* ================= COMPLETION ================= */}
       {courseCompleted && (

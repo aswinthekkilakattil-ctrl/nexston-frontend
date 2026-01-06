@@ -416,58 +416,7 @@ useEffect(() => {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      {/* <section className="relative w-full h-[70vh] overflow-hidden my-20 rounded-xl shadow-xl">
-  <Swiper
-    modules={[Autoplay, Pagination, EffectFade]}
-    autoplay={{ delay: 4000, disableOnInteraction: false }}
-    effect="fade"
-    pagination={{ clickable: true }}
-    loop
-    className="h-full w-full"
-  >
-
-    {[
-      {
-        text: "We engaged Nexston to build our MVP. The team delivered with great quality and communication.",
-        author: "Startup Founder — Dubai",
-        img: "https://images.pexels.com/photos/3184325/pexels-photo-3184325.jpeg"
-      },
-      {
-        text: "The cyber security bootcamp included real attack simulations and hands-on labs — highly recommended for colleges.",
-        author: "HOD — Computer Science",
-        img: "https://images.pexels.com/photos/3183174/pexels-photo-3183174.jpeg"
-      },
-      {
-        text: "Nexston’s internship simulated real corporate delivery — I shipped production features and learned code reviews.",
-        author: "Rohan — Full-Stack Intern",
-        img: "https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg"
-      }
-    ].map((slide, i) => (
-      <SwiperSlide key={i}>
-        <div
-          className="h-full w-full bg-cover bg-center flex items-center"
-          style={{ backgroundImage: `url(${slide.img})` }}
-        >
-          <div className="h-full w-full bg-black/50 flex items-center justify-center px-6">
-            <div className="max-w-3xl text-center">
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-                Voices from Our Ecosystem
-              </h2>
-              <p className="text-xl md:text-2xl text-gray-200 font-light leading-relaxed mb-6">
-                “{slide.text}”
-              </p>
-              <p className="text-lg font-semibold text-indigo-300">
-                {slide.author}
-              </p>
-            </div>
-          </div>
-        </div>
-      </SwiperSlide>
-    ))}
-
-  </Swiper>
-</section> */}
+      
 
 
       {/* INTERNSHIP CTA */}
@@ -618,8 +567,27 @@ useEffect(() => {
 
     </div>
 
+    {/* POLICY LINKS (IMPORTANT FOR RAZORPAY) */}
+    <div className="mt-10 flex flex-wrap justify-center gap-4 text-sm text-gray-400">
+      <Link to="/privacy-policy" className="hover:text-white underline underline-offset-4">
+        Privacy Policy
+      </Link>
+
+      <Link to="/terms-and-conditions" className="hover:text-white underline underline-offset-4">
+        Terms & Conditions
+      </Link>
+
+      <Link to="/refund-policy" className="hover:text-white underline underline-offset-4">
+        Refund Policy
+      </Link>
+
+      <Link to="/shipping-policy" className="hover:text-white underline underline-offset-4">
+        Shipping Policy
+      </Link>
+    </div>
+
     {/* Bottom Bar */}
-    <div className="border-t border-slate-700 mt-10 pt-6 text-center text-sm text-gray-400">
+    <div className="border-t border-slate-700 mt-6 pt-6 text-center text-sm text-gray-400">
       © {new Date().getFullYear()} Nexston Corporations Pvt Ltd. All rights reserved.
     </div>
 

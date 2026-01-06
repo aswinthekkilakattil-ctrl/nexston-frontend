@@ -5,6 +5,12 @@ import Plyr from "plyr";
 import "plyr/dist/plyr.css";
 import api from "../services/api";
 
+/* -----------------------------
+   Mobile detection
+----------------------------- */
+const isMobile = () =>
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
 export default function VideoPlayer() {
   const { courseId, videoId } = useParams();
 
@@ -24,10 +30,7 @@ export default function VideoPlayer() {
   useEffect(() => {
     api
       .get(`/courses/${courseId}/videos/${videoId}/`)
-      .then((res) => {
-        console.log("VIDEO URL:", res.data.video_url);
-        setVideoUrl(res.data.video_url);
-      });
+      .then((res) => setVideoUrl(res.data.video_url));
   }, [courseId, videoId]);
 
   /* -----------------------------
@@ -51,7 +54,6 @@ export default function VideoPlayer() {
 
     const video = videoRef.current;
 
-    // cleanup old instances
     if (plyrRef.current) {
       plyrRef.current.destroy();
       plyrRef.current = null;
@@ -61,10 +63,35 @@ export default function VideoPlayer() {
       hlsRef.current = null;
     }
 
-    let hls;
+    const controlsDesktop = [
+      "play",
+      "progress",
+      "current-time",
+      "mute",
+      "volume",
+      "captions",
+      "settings",
+      "fullscreen",
+    ];
+
+    const controlsMobile = [
+      "play",
+      "progress",
+      "current-time",
+      "captions",
+      "fullscreen",
+    ];
+
+    const plyrOptions = {
+      controls: isMobile() ? controlsMobile : controlsDesktop,
+      settings: ["quality", "captions"],
+      clickToPlay: true,
+      seekTime: isMobile() ? 10 : 0, // ✅ mobile only
+      captions: { active: true, update: true },
+    };
 
     if (Hls.isSupported()) {
-      hls = new Hls({
+      const hls = new Hls({
         enableWorker: true,
         capLevelToPlayerSize: true,
       });
@@ -75,69 +102,28 @@ export default function VideoPlayer() {
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         const qualities = hls.levels.map((l) => l.height);
 
-        console.log("AVAILABLE QUALITIES:", qualities);
-
-        // init plyr AFTER manifest
-        const player = new Plyr(video, {
-          controls: [
-            "play",
-            "progress",
-            "current-time",
-            "mute",
-            "volume",
-            "captions",
-            "settings",
-            "fullscreen",
-          ],
-          settings: ["quality", "captions"],
-          captions: { active: true, update: true },
-          quality: {
-            default: qualities[qualities.length - 1],
-            options: qualities,
-            forced: true,
-            onChange: (newQuality) => {
-              const levelIndex = hls.levels.findIndex(
-                (l) => l.height === newQuality
-              );
-              console.log("QUALITY CHANGED TO:", newQuality);
-              hls.currentLevel = levelIndex;
-            },
+        plyrOptions.quality = {
+          default: qualities[qualities.length - 1],
+          options: qualities,
+          forced: true,
+          onChange: (q) => {
+            const level = hls.levels.findIndex((l) => l.height === q);
+            hls.currentLevel = level;
           },
-        });
+        };
 
-        plyrRef.current = player;
+        plyrRef.current = new Plyr(video, plyrOptions);
       });
 
       hlsRef.current = hls;
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      // Safari native HLS
       video.src = videoUrl;
-
-      const player = new Plyr(video, {
-        controls: [
-          "play",
-          "progress",
-          "current-time",
-          "mute",
-          "volume",
-          "captions",
-          "fullscreen",
-        ],
-        captions: { active: true, update: true },
-      });
-
-      plyrRef.current = player;
+      plyrRef.current = new Plyr(video, plyrOptions);
     }
 
     return () => {
-      if (plyrRef.current) {
-        plyrRef.current.destroy();
-        plyrRef.current = null;
-      }
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
-      }
+      plyrRef.current?.destroy();
+      hlsRef.current?.destroy();
     };
   }, [videoUrl]);
 
@@ -150,7 +136,6 @@ export default function VideoPlayer() {
 
     const onPlay = () => {
       if (!hasSeekedRef.current && lastPosition > 0) {
-        console.log("RESUME TO:", lastPosition);
         video.currentTime = lastPosition;
         hasSeekedRef.current = true;
       }
@@ -167,13 +152,12 @@ export default function VideoPlayer() {
     const video = videoRef.current;
     if (!video) return;
 
-    const currentTime = Math.floor(video.currentTime);
-    if (!force && currentTime - lastSentRef.current < 5) return;
+    const t = Math.floor(video.currentTime);
+    if (!force && t - lastSentRef.current < 5) return;
 
-    lastSentRef.current = currentTime;
-
+    lastSentRef.current = t;
     api.post(`/courses/${courseId}/videos/${videoId}/progress/`, {
-      current_time: currentTime,
+      current_time: t,
     });
   };
 
@@ -193,9 +177,9 @@ export default function VideoPlayer() {
         <div className="aspect-video bg-black rounded-xl overflow-hidden">
           <video
             ref={videoRef}
-            crossOrigin="anonymous"
             playsInline
             preload="metadata"
+            crossOrigin="anonymous"
             onTimeUpdate={() => sendProgress(false)}
             onPause={() => sendProgress(true)}
             onEnded={() => sendProgress(true)}
