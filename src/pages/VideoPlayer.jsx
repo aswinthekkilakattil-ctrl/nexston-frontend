@@ -24,6 +24,11 @@ export default function VideoPlayer() {
   const [videoUrl, setVideoUrl] = useState(null);
   const [lastPosition, setLastPosition] = useState(0);
 
+  /* 🔹 Mobile quality UI state */
+  const [qualities, setQualities] = useState([]);
+  const [currentQuality, setCurrentQuality] = useState("Auto");
+  const [showQualityMenu, setShowQualityMenu] = useState(false);
+
   /* -----------------------------
      1️⃣ Fetch video URL
   ----------------------------- */
@@ -47,21 +52,15 @@ export default function VideoPlayer() {
   }, [courseId, videoId]);
 
   /* -----------------------------
-     3️⃣ Setup HLS + PLYR
+     3️⃣ Setup HLS + Plyr
   ----------------------------- */
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return;
 
     const video = videoRef.current;
 
-    if (plyrRef.current) {
-      plyrRef.current.destroy();
-      plyrRef.current = null;
-    }
-    if (hlsRef.current) {
-      hlsRef.current.destroy();
-      hlsRef.current = null;
-    }
+    plyrRef.current?.destroy();
+    hlsRef.current?.destroy();
 
     const controlsDesktop = [
       "play",
@@ -86,7 +85,7 @@ export default function VideoPlayer() {
       controls: isMobile() ? controlsMobile : controlsDesktop,
       settings: ["quality", "captions"],
       clickToPlay: true,
-      seekTime: isMobile() ? 10 : 0, // ✅ mobile only
+      seekTime: isMobile() ? 10 : 0,
       captions: { active: true, update: true },
     };
 
@@ -100,11 +99,17 @@ export default function VideoPlayer() {
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        const qualities = hls.levels.map((l) => l.height);
+        const qs = hls.levels.map((l, i) => ({
+          index: i,
+          height: l.height,
+          label: `${l.height}p`,
+        }));
+
+        setQualities([{ index: -1, label: "Auto" }, ...qs]);
 
         plyrOptions.quality = {
-          default: qualities[qualities.length - 1],
-          options: qualities,
+          default: qs[qs.length - 1]?.height,
+          options: qs.map((q) => q.height),
           forced: true,
           onChange: (q) => {
             const level = hls.levels.findIndex((l) => l.height === q);
@@ -113,6 +118,16 @@ export default function VideoPlayer() {
         };
 
         plyrRef.current = new Plyr(video, plyrOptions);
+      });
+
+      /* 🔹 Sync quality label */
+      hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+        if (data.level === -1) {
+          setCurrentQuality("Auto");
+        } else {
+          const h = hls.levels[data.level]?.height;
+          setCurrentQuality(h ? `${h}p` : "Auto");
+        }
       });
 
       hlsRef.current = hls;
@@ -174,7 +189,7 @@ export default function VideoPlayer() {
       </Link>
 
       <div className="mx-auto max-w-6xl w-full md:w-3/4">
-        <div className="aspect-video bg-black rounded-xl overflow-hidden">
+        <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
           <video
             ref={videoRef}
             playsInline
@@ -195,6 +210,57 @@ export default function VideoPlayer() {
               />
             )}
           </video>
+
+          {/* 🔹 Mobile Quality Button */}
+          {isMobile() && qualities.length > 0 && (
+            <>
+              <button
+                onClick={() => setShowQualityMenu(true)}
+                className="absolute bottom-16 right-4 z-20
+                           rounded-full bg-black/70 px-4 py-1.5
+                           text-xs font-medium text-white backdrop-blur"
+              >
+                {currentQuality}
+              </button>
+
+              {/* 🔹 Bottom Sheet */}
+              {showQualityMenu && (
+                <div className="absolute inset-0 z-30 bg-black/40">
+                  <div className="absolute bottom-0 w-full rounded-t-2xl bg-white p-4">
+                    <p className="mb-3 text-sm font-semibold">
+                      Video Quality
+                    </p>
+
+                    {qualities.map((q) => (
+                      <button
+                        key={q.label}
+                        onClick={() => {
+                          hlsRef.current.currentLevel = q.index;
+                          setCurrentQuality(q.label);
+                          setShowQualityMenu(false);
+                        }}
+                        className={`mb-2 w-full rounded-lg px-4 py-2 text-left text-sm
+                          ${
+                            currentQuality === q.label
+                              ? "bg-indigo-600 text-white"
+                              : "bg-gray-100"
+                          }`}
+                      >
+                        {q.label}
+                      </button>
+                    ))}
+
+                    <button
+                      onClick={() => setShowQualityMenu(false)}
+                      className="mt-2 w-full text-center text-sm text-gray-500"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

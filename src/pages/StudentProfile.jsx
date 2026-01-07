@@ -3,21 +3,18 @@ import api from "../services/api";
 
 export default function StudentProfile() {
   const [profile, setProfile] = useState(null);
-  const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // ================= FETCH PROFILE =================
   useEffect(() => {
-    Promise.all([
-      api.get("/student/profile/"),
-      api.get("/student/enrollments/"),
-    ])
-      .then(([profileRes, billsRes]) => {
-        setProfile(profileRes.data);
-        setBills(billsRes.data);
+    api
+      .get("/student/profile/")
+      .then((res) => {
+        setProfile(res.data);
         setError("");
       })
       .catch(() => {
@@ -26,10 +23,15 @@ export default function StudentProfile() {
       .finally(() => setLoading(false));
   }, []);
 
+  // ================= HANDLE CHANGE =================
   const handleChange = (e) => {
-    setProfile({ ...profile, [e.target.name]: e.target.value });
+    setProfile({
+      ...profile,
+      [e.target.name]: e.target.value,
+    });
   };
 
+  // ================= SAVE PROFILE =================
   const handleSave = async () => {
     setSaving(true);
     setError("");
@@ -40,7 +42,6 @@ export default function StudentProfile() {
         full_name: profile.full_name,
         phone: profile.phone,
         college_name: profile.college_name,
-        course_name: profile.course_name,
         github_url: profile.github_url,
       });
 
@@ -54,15 +55,18 @@ export default function StudentProfile() {
     }
   };
 
-  /* ================= STATES ================= */
-
+  // ================= STATES =================
   if (loading) {
-    return <p className="p-6 text-gray-500">Loading profile…</p>;
+    return (
+      <div className="p-6 text-gray-500">
+        Loading profile…
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-6">
         <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg">
           {error}
         </div>
@@ -72,23 +76,24 @@ export default function StudentProfile() {
 
   if (!profile) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-8 text-gray-500">
+      <div className="max-w-4xl mx-auto px-4 py-6 text-gray-500">
         No profile data available.
       </div>
     );
   }
 
+  // ================= UI =================
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
 
-      {/* ================= HEADER ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      {/* HEADER */}
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900">
-            Student Dashboard
+          <h1 className="text-2xl font-semibold text-gray-900">
+            My Profile
           </h1>
           <p className="text-sm text-gray-500">
-            Manage your profile & enrollments
+            Manage your personal information
           </p>
         </div>
 
@@ -102,11 +107,8 @@ export default function StudentProfile() {
         )}
       </div>
 
-      {/* ================= PROFILE CARD ================= */}
-      <section className="bg-white border rounded-xl shadow-sm p-6">
-        <h2 className="text-lg font-semibold mb-6">
-          Personal Information
-        </h2>
+      {/* PROFILE CARD */}
+      <div className="bg-white border rounded-xl shadow-sm p-6">
 
         {success && (
           <div className="mb-4 text-sm text-green-600 bg-green-50 px-4 py-2 rounded">
@@ -115,6 +117,7 @@ export default function StudentProfile() {
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
           <Field label="Email" value={profile.email} disabled />
 
           <Field
@@ -141,16 +144,8 @@ export default function StudentProfile() {
             onChange={handleChange}
           />
 
-          {/* <Field
-            label="Course"
-            name="course_name"
-            value={profile.course_name}
-            editable={editing}
-            onChange={handleChange}
-          /> */}
-
           <Field
-            label="GitHub"
+            label="GitHub URL"
             name="github_url"
             value={profile.github_url}
             editable={editing}
@@ -164,7 +159,7 @@ export default function StudentProfile() {
         </p>
 
         {editing && (
-          <div className="flex flex-col sm:flex-row gap-3 mt-6">
+          <div className="flex gap-3 mt-6">
             <button
               onClick={handleSave}
               disabled={saving}
@@ -181,59 +176,12 @@ export default function StudentProfile() {
             </button>
           </div>
         )}
-      </section>
-
-      {/* ================= ENROLLMENTS ================= */}
-      <section className="bg-white border rounded-xl shadow-sm">
-        <div className="px-6 py-4 border-b">
-          <h2 className="text-lg font-semibold">
-            Enrollments & Payments
-          </h2>
-        </div>
-
-        {bills.length === 0 ? (
-          <p className="px-6 py-6 text-sm text-gray-500">
-            No enrollment records found.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead className="bg-gray-50 text-gray-600">
-                <tr>
-                  <th className="px-6 py-3 text-left">Course</th>
-                  <th className="px-6 py-3 text-left">Status</th>
-                  <th className="px-6 py-3 text-left">Payment Date</th>
-                  <th className="px-6 py-3 text-left">Method</th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y">
-                {bills.map((b, i) => (
-                  <tr key={i} className="hover:bg-gray-50">
-                    <td className="px-6 py-3 font-medium">
-                      {b.course_title}
-                    </td>
-                    <td className="px-6 py-3">
-                      <StatusBadge status={b.status} />
-                    </td>
-                    <td className="px-6 py-3">
-                      {b.payment_date || "—"}
-                    </td>
-                    <td className="px-6 py-3 capitalize">
-                      {b.payment_method}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      </div>
     </div>
   );
 }
 
-/* ================= COMPONENTS ================= */
+/* ================= FIELD COMPONENT ================= */
 
 function Field({ label, value, name, editable, onChange, disabled }) {
   return (
@@ -254,22 +202,5 @@ function Field({ label, value, name, editable, onChange, disabled }) {
         </div>
       )}
     </div>
-  );
-}
-
-function StatusBadge({ status }) {
-  const map = {
-    completed: "bg-green-100 text-green-700",
-    pending: "bg-yellow-100 text-yellow-700",
-  };
-
-  return (
-    <span
-      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
-        map[status] || "bg-gray-100 text-gray-600"
-      }`}
-    >
-      {status}
-    </span>
   );
 }

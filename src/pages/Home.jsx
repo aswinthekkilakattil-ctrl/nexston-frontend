@@ -327,20 +327,22 @@ useEffect(() => {
       {/* PARTNERS MARQUEE */}
       <section className={`${cardBg} py-12`}>
   <div className="max-w-7xl mx-auto px-6 text-center">
-    <h3 className="text-2xl font-semibold mb-6 ">
-      Trusted Collaborations
-    </h3>
+  <h3 className="text-2xl font-semibold mb-6">
+Our Engagement Network
+  </h3>
 
-    <div className="ticker-container">
-      <div className="ticker-track  ">
-        <span >Kerala Startup Mission</span>
-        <span >Dubai Smart Systems</span>
-        <span >Kerala Skills Hub</span>
-        <span >AI Research Labs</span>
-        <span >Future IT Solutions</span>
-      </div>
+  <div className="ticker-container">
+    <div className="ticker-track">
+      <span>Academic Institutions</span>
+<span>Final-Year Students</span>
+<span>Early-Stage Startups</span>
+<span>Independent Tech Teams</span>
+<span>Small Businesses</span>
+
     </div>
   </div>
+</div>
+
 </section>
 
 
@@ -456,7 +458,7 @@ useEffect(() => {
 
       {/* Floating WhatsApp */}
      <a
-  href="https://wa.me/+918547182997?text=Hi%20%0AI%20am%20interested%20in%20your%20course%20/%20internship.%0ACould%20you%20please%20share%20more%20details?"
+  href="https://wa.me/918301981869?text=Hi%20%0AI%20am%20interested%20in%20your%20IT%20services.%0ACould%20you%20please%20share%20more%20details%20about%20your%20company%20and%20offerings?"
   target="_blank"
   rel="noreferrer"
   className="fixed bottom-6 right-6 bg-green-500 text-white p-4 rounded-full shadow-xl text-2xl z-40"
@@ -508,14 +510,14 @@ useEffect(() => {
           Kakkanad, Kochi – 682021<br /><br />
 
           Email:{" "}
-          <a href="mailto:info@nexston.in" className="hover:text-white">
-            info@nexston.in
+          <a href="mailto:support@nexston.in" className="hover:text-white">
+            support@nexston.in
           </a>
           <br />
 
           Phone:{" "}
-          <a href="tel:+918129919550" className="hover:text-white">
-            +91 81299 19550
+          <a href="tel:+918301981869" className="hover:text-white">
+            +91 8301981869
           </a>
         </p>
       </div>
@@ -528,7 +530,7 @@ useEffect(() => {
 
         <div className="flex gap-5 text-xl mt-1">
           <a
-            href="https://www.instagram.com/"
+            href="https://www.instagram.com/nexston.corps/"
             target="_blank"
             rel="noreferrer"
             className="hover:text-pink-500 transition"
@@ -555,7 +557,7 @@ useEffect(() => {
           </a>
 
           <a
-            href="https://www.linkedin.com/"
+            href="https://www.linkedin.com/company/nexston-corporations-pvt-ltd/posts/?feedView=all"
             target="_blank"
             rel="noreferrer"
             className="hover:text-blue-400 transition"

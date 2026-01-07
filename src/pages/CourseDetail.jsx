@@ -4,7 +4,7 @@ import api from "../services/api";
 import TreeView from "../components/TreeView";
 import "./CourseDetail.css"
 import loadingImg from "../assets/loading.png";
-import defaultThumb from "../assets/default-thumb.png";
+import defaultThumb from "../assets/default-thumb.jpeg";
 import Swal from "sweetalert2";
 
 
@@ -50,6 +50,8 @@ const [videoProgress, setVideoProgress] = useState({});
 const [treeByVideo, setTreeByVideo] = useState({});
 const [attachmentLoading, setAttachmentLoading] = useState({});
 const [testStatusMap, setTestStatusMap] = useState({});
+const [paying, setPaying] = useState(false);
+
 
 
 
@@ -113,7 +115,7 @@ const fetchContents = async () => {
     const script = document.createElement("script");
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
     script.async = true;
-    script.onload = () => console.log("✅ Razorpay loaded");
+    // script.onload = () => console.log("✅ Razorpay loaded");
     document.body.appendChild(script);
   }, []);
 
@@ -121,71 +123,113 @@ const fetchContents = async () => {
   // ENROLL + PAYMENT
   // ------------------------------
   const handleEnrollNow = async () => {
-    try {
-      if (!window.Razorpay) {
-        alert("Razorpay not loaded. Please refresh.");
-        return;
-      }
+  if (paying) return;
 
-      // 1️⃣ Create order
-      const res = await api.post("/payment/create-order/", {
-        course_id: id,
+  try {
+    setPaying(true);
+
+    if (!window.Razorpay) {
+      await Swal.fire({
+        icon: "error",
+        title: "Razorpay not loaded",
+        text: "Please refresh the page and try again.",
       });
-
-      const { order_id, amount, currency, key_id } = res.data;
-
-      // 2️⃣ Razorpay options
-      const options = {
-        key: key_id,
-        amount,
-        currency,
-        name: "Course App",
-        description: course.title,
-        order_id,
-
-        handler: async (response) => {
-          try {
-            await api.post("/payment/verify/", {
-              course_id: id,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            });
-
-            await fetchCourse();
-            await fetchModules();
-            await Swal.fire({
-                icon: "success",
-                title: "success",
-                text: "Enrollment succesfull",
-                confirmButtonText: "OK",
-              });
-          } catch {
-            alert("Payment verification failed");
-          }
-        },
-
-        modal: {
-          ondismiss: () => alert("Payment cancelled"),
-        },
-
-        theme: { color: "#4f46e5" },
-      };
-
-      const rzp = new window.Razorpay(options);
-
-      // 🔴 IMPORTANT: failure handler
-      rzp.on("payment.failed", (resp) => {
-        console.error("Razorpay error:", resp.error);
-        alert(resp.error.description || "Payment failed");
-      });
-
-      rzp.open();
-    } catch (err) {
-      console.error("Enroll error:", err);
-      alert(err?.response?.data?.error || err.message || "Payment failed");
+      return;
     }
-  };
+
+    // 1️⃣ Create order
+    const res = await api.post("/payment/create-order/", {
+      course_id: id,
+    });
+
+    const { order_id, amount, currency, key_id } = res.data;
+
+    // 2️⃣ Razorpay options
+    const options = {
+      key: key_id,
+      amount,
+      currency,
+      name: "Course App",
+      description: course.title,
+      order_id,
+
+      // ✅ SUCCESS HANDLER
+      handler: async (response) => {
+        try {
+          await api.post("/payment/verify/", {
+            course_id: id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+
+          await fetchCourse();
+          await fetchModules();
+
+          await Swal.fire({
+            icon: "success",
+            title: "Enrollment successful",
+            text: "You can now access the course.",
+            confirmButtonText: "OK",
+          });
+        } catch (err) {
+          await Swal.fire({
+            icon: "error",
+            title: "Payment verification failed",
+            text:
+              err?.response?.data?.error ||
+              "Your payment could not be verified. Amount will be refunded if deducted.",
+          });
+        }
+      },
+
+      // ❌ USER CANCELLED
+      modal: {
+        ondismiss: async () => {
+          await Swal.fire({
+            icon: "info",
+            title: "Payment cancelled",
+            text: "You cancelled the payment. No amount was deducted.",
+          });
+        },
+      },
+
+      theme: { color: "#4f46e5" },
+    };
+
+    const rzp = new window.Razorpay(options);
+
+    // ❌ PAYMENT FAILED (BANK / UPI / CARD ERROR)
+    rzp.on("payment.failed", async (resp) => {
+      const err = resp.error || {};
+
+      await Swal.fire({
+        icon: "error",
+        title: "Payment failed",
+        html: `
+          <div style="text-align:left">
+            <b>Reason:</b> ${err.description || "Transaction failed"}<br/>
+            <b>Code:</b> ${err.code || "N/A"}<br/>
+            <b>Source:</b> ${err.source || "N/A"}
+          </div>
+        `,
+      });
+    });
+
+    rzp.open();
+  } catch (err) {
+    await Swal.fire({
+      icon: "error",
+      title: "Payment error",
+      text:
+        err?.response?.data?.error ||
+        err.message ||
+        "Something went wrong. Please try again.",
+    });
+  } finally {
+    setPaying(false);
+  }
+};
 
   // ------------------------------
   // Fetch video progress
@@ -519,26 +563,32 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   )}
 
   {/* -------- ACTIONS -------- */}
-  <div className="mt-6 space-y-3">
-    {!course.is_enrolled ? (
-      <button
-        onClick={handleEnrollNow}
-        className="w-full bg-indigo-600 hover:bg-indigo-700 
-                   text-white py-3 rounded-lg font-medium transition"
-      >
-        Enroll Now
-      </button>
-    ) : (
-      <Link
-        to={`/courses/${id}/tests/history`}
-        className="block text-center border border-indigo-600 
-                   text-indigo-600 py-2.5 rounded-lg font-medium
-                   hover:bg-indigo-50 transition"
-      >
-        View Test History
-      </Link>
-    )}
-  </div>
+   <div className="mt-6 space-y-3">
+      {!course.is_enrolled ? (
+        <button
+          onClick={handleEnrollNow}
+          disabled={paying}
+          className={`w-full py-3 rounded-lg font-medium transition
+            ${
+              paying
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-indigo-600 hover:bg-indigo-700 text-white"
+            }
+          `}
+        >
+          {paying ? "Processing..." : "Enroll Now"}
+        </button>
+      ) : (
+        <Link
+          to={`/courses/${id}/tests/history`}
+          className="block text-center border border-indigo-600
+                     text-indigo-600 py-2.5 rounded-lg font-medium
+                     hover:bg-indigo-50 transition"
+        >
+          View Test History
+        </Link>
+      )}
+    </div>
 
 </div>
 
@@ -607,16 +657,16 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   <div className="space-y-4">
     {moduleProgress.map((item) => {
       // 🔍 DEBUG LOGS (VERY IMPORTANT)
-      console.log("MODULE:", item);
-      console.log(
-        "VIDEO PROGRESS:",
-        item.video_id,
-        videoProgress[item.video_id]
-      );
-      console.log(
-        "TREE STATE:",
-        treeByVideo[item.video_id]
-      );
+      // console.log("MODULE:", item);
+      // console.log(
+      //   "VIDEO PROGRESS:",
+      //   item.video_id,
+      //   videoProgress[item.video_id]
+      // );
+      // console.log(
+      //   "TREE STATE:",
+      //   treeByVideo[item.video_id]
+      // );
 
       return (
         <div
@@ -728,15 +778,15 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
                   {treeByVideo[item.video_id] && (
                     <TreeView
                       tree={treeByVideo[item.video_id]}
-                      onSelect={(fp) => {
-                        console.log(
-                          "📄 Loading file:",
-                          fp,
-                          "for video:",
-                          item.video_id
-                        );
-                        loadFileContent(item.video_id, fp);
-                      }}
+                      // onSelect={(fp) => {
+                      //   console.log(
+                      //     "📄 Loading file:",
+                      //     fp,
+                      //     "for video:",
+                      //     item.video_id
+                      //   );
+                      //   loadFileContent(item.video_id, fp);
+                      // }}
                     />
                   )}
 

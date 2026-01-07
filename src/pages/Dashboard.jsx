@@ -15,7 +15,7 @@ function Dashboard() {
     try {
       const response = await api.get("/courses/");
       setCourses(response.data.results || response.data);
-    } catch (err) {
+    } catch {
       setError("Failed to load courses");
     } finally {
       setLoading(false);
@@ -34,7 +34,8 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-6 lg:px-10 font-[Inter]">
-      {/* Page Header */}
+
+      {/* Header */}
       <div className="max-w-7xl mx-auto mb-10">
         <h1 className="text-4xl font-extrabold text-gray-900">
           🎓 Explore Our Careers
@@ -44,73 +45,77 @@ function Dashboard() {
         </p>
       </div>
 
-      {/* Error Message */}
       {error && (
         <div className="max-w-7xl mx-auto mb-6">
-          <div className="bg-red-100 border border-red-400 text-red-700 p-4 rounded-lg font-medium">
+          <div className="bg-red-100 text-red-700 p-4 rounded-lg">
             {error}
           </div>
         </div>
       )}
 
-      {/* Courses Grid */}
+      {/* Courses */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {courses.map((course) => (
           <div
             key={course.id}
-            className="bg-white rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all p-6 border border-gray-200"
+            className="bg-white rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-200 overflow-hidden"
           >
-            <h2 className="text-xl font-bold text-gray-900 mb-2">
-              {course.title}
-            </h2>
 
-            <p className="text-gray-600 line-clamp-3 mb-4">
-              {course.description}
-            </p>
+            {/* ✅ IMAGE */}
+            {course.image && (
+              <img
+                src={course.image}
+                alt={course.title}
+                className="w-full h-48 object-cover"
+                loading="lazy"
+              />
+            )}
 
-            <div className="flex items-center justify-between mb-3">
-            {course.is_enrolled && (
+            <div className="p-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-2">
+                {course.title}
+              </h2>
 
-              <span className="">
-                {/* ₹{course.price} */}
-              </span>
-              )}
+              <p className="text-gray-600 line-clamp-3 mb-4">
+                {course.description}
+              </p>
 
+              <div className="flex items-center justify-between mb-4">
+                {course.is_enrolled && (
+                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                    ✔ Enrolled
+                  </span>
+                )}
+              </div>
 
-              {course.is_enrolled && (
-                <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
-                  ✔ Enrolled
-                </span>
+              {!course.is_active ? (
+                <button
+                  disabled
+                  className="w-full py-2 bg-gray-400 text-white rounded-md font-semibold cursor-not-allowed"
+                >
+                  ❌ No Available Slots
+                </button>
+              ) : (
+                <Link
+                  to={`/course/${course.id}`}
+                  className="w-full block text-center py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-semibold transition"
+                >
+                  View Course →
+                </Link>
               )}
             </div>
-
-            {/* Button section */}
-            {!course.is_active ? (
-              <button
-                disabled
-                className="mt-3 w-full py-2 bg-gray-400 text-white rounded-md font-semibold cursor-not-allowed"
-              >
-                ❌ No Available Slots
-              </button>
-            ) : (
-              <Link
-                to={`/course/${course.id}`}
-                className="mt-3 w-full block text-center py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-semibold transition"
-              >
-                View Course →
-              </Link>
-            )}
           </div>
         ))}
       </div>
 
-      {/* Empty State */}
-      {courses.length === 0 && !loading && (
+      {courses.length === 0 && (
         <div className="text-center py-20">
           <h3 className="text-2xl font-semibold text-gray-700">
             No courses available
           </h3>
-          <p className="text-gray-500 mt-2">New programs will be added soon.</p>
+          <p className="text-gray-500 mt-2">
+            New programs will be added soon.
+          </p>
         </div>
       )}
     </div>
