@@ -93,7 +93,7 @@ function Contact() {
                 <FiMail className="text-indigo-600 text-xl mt-1" />
                 <div>
                   <p className="font-semibold">Email</p>
-                  <p>info@nexston.com</p>
+                  <p>support@nexston.com</p>
                 </div>
               </div>
 
@@ -101,7 +101,7 @@ function Contact() {
                 <FiPhone className="text-indigo-600 text-xl mt-1" />
                 <div>
                   <p className="font-semibold">Phone</p>
-                  <p>+91 9XXXXXXXXX</p>
+                  <p>+91 83019 81869</p>
                 </div>
               </div>
 
@@ -110,8 +110,10 @@ function Contact() {
                 <div>
                   <p className="font-semibold">Office</p>
                   <p>
-                    Nexston Technologies<br />
-                    Kerala, India
+                    No. 4/461, 2nd Floor, Suite #697,<br />
+                    Valamkottil Towers, Judgemukku,<br />
+                    Kakkanad, Kochi – 682021
+
                   </p>
                 </div>
               </div>

@@ -60,13 +60,16 @@ function Navbar() {
             Careers
           </span>
 
-          <span>
-            <Link to="/contact" className="nav-link">Contact Us</Link>
-          </span>
+            <span>
+              <Link to="/contact" className="nav-link">Contact</Link>
+            </span>
 
-          {/* <span>
-            <Link to="/videoupload">upload</Link>
-          </span> */}
+
+            <span>
+              <Link to="/aboutus" className="nav-link">About Us</Link>
+            </span>
+
+          
           
 
          

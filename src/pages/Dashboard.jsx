@@ -100,7 +100,7 @@ function Dashboard() {
                   to={`/course/${course.id}`}
                   className="w-full block text-center py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-semibold transition"
                 >
-                  View Course →
+                  View Programs →
                 </Link>
               )}
             </div>
