@@ -28,6 +28,8 @@ export default function VideoPlayer() {
   const [qualities, setQualities] = useState([]);
   const [currentQuality, setCurrentQuality] = useState("Auto");
   const [showQualityMenu, setShowQualityMenu] = useState(false);
+  const durationSavedRef = useRef(false);
+
 
   /* -----------------------------
      1️⃣ Fetch video URL
@@ -120,7 +122,6 @@ export default function VideoPlayer() {
         plyrRef.current = new Plyr(video, plyrOptions);
       });
 
-      /* 🔹 Sync quality label */
       hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
         if (data.level === -1) {
           setCurrentQuality("Auto");
@@ -143,38 +144,87 @@ export default function VideoPlayer() {
   }, [videoUrl]);
 
   /* -----------------------------
-     4️⃣ Resume playback
+     4️⃣ Resume playback (SAFE)
   ----------------------------- */
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !lastPosition) return;
 
-    const onPlay = () => {
-      if (!hasSeekedRef.current && lastPosition > 0) {
+    const seek = () => {
+      if (!hasSeekedRef.current && video.duration) {
         video.currentTime = lastPosition;
         hasSeekedRef.current = true;
       }
     };
 
-    video.addEventListener("play", onPlay);
-    return () => video.removeEventListener("play", onPlay);
+    video.addEventListener("loadedmetadata", seek);
+    return () => video.removeEventListener("loadedmetadata", seek);
   }, [lastPosition]);
 
   /* -----------------------------
-     5️⃣ Save progress
+     5️⃣ Save progress (INTERVAL)
   ----------------------------- */
-  const sendProgress = (force = false) => {
-    const video = videoRef.current;
-    if (!video) return;
+  /* -----------------------------
+   Save progress + ensure duration
+----------------------------- */
+const sendProgress = (force = false) => {
+  const video = videoRef.current;
+  if (!video || !video.duration) return;
 
-    const t = Math.floor(video.currentTime);
-    if (!force && t - lastSentRef.current < 5) return;
+  const currentTime = Math.floor(video.currentTime);
+  const duration = Math.floor(video.duration);
 
-    lastSentRef.current = t;
-    api.post(`/courses/${courseId}/videos/${videoId}/progress/`, {
-      current_time: t,
+  // ⏱ Throttle progress updates
+  if (!force && currentTime - lastSentRef.current < 5) return;
+  lastSentRef.current = currentTime;
+
+  // ✅ Fallback: save duration if not saved yet
+  if (!durationSavedRef.current && duration > 0) {
+    durationSavedRef.current = true;
+
+    api.post(
+      `/courses/${courseId}/videos/${videoId}/duration/`,
+      { duration }
+    ).catch(() => {
+      durationSavedRef.current = false; // retry later if failed
     });
-  };
+  }
+
+  // ✅ Always update progress
+  api.post(
+    `/courses/${courseId}/videos/${videoId}/progress/`,
+    {
+      current_time: currentTime,
+    }
+  );
+};
+
+
+  const saveDurationOnce = () => {
+  const video = videoRef.current;
+  if (!video || !video.duration) return;
+  if (durationSavedRef.current) return;
+
+  durationSavedRef.current = true;
+
+  api.post(
+    `/courses/${courseId}/videos/${videoId}/duration/`,
+    {
+      duration: Math.floor(video.duration),
+    }
+  ).catch(() => {
+    // silent fail (do not block playback)
+  });
+};
+
+  /* ⏱ Progress sync every 5 seconds */
+  useEffect(() => {
+    const interval = setInterval(() => {
+      sendProgress(false);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   /* -----------------------------
      UI
@@ -191,15 +241,27 @@ export default function VideoPlayer() {
       <div className="mx-auto max-w-6xl w-full md:w-3/4">
         <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
           <video
-            ref={videoRef}
-            playsInline
-            preload="metadata"
-            crossOrigin="anonymous"
-            onTimeUpdate={() => sendProgress(false)}
-            onPause={() => sendProgress(true)}
-            onEnded={() => sendProgress(true)}
-            className="w-full h-full"
-          >
+  ref={videoRef}
+  playsInline
+  preload="metadata"
+  crossOrigin="anonymous"
+  onLoadedMetadata={() => {
+    if (!durationSavedRef.current && videoRef.current?.duration) {
+      durationSavedRef.current = true;
+      api.post(
+        `/courses/${courseId}/videos/${videoId}/duration/`,
+        { duration: Math.floor(videoRef.current.duration) }
+      ).catch(() => {
+        durationSavedRef.current = false;
+      });
+    }
+  }}
+  onPause={() => sendProgress(true)}
+  onEnded={() => sendProgress(true)}
+  className="w-full h-full"
+>
+
+
             {videoUrl && (
               <track
                 kind="subtitles"
@@ -223,13 +285,10 @@ export default function VideoPlayer() {
                 {currentQuality}
               </button>
 
-              {/* 🔹 Bottom Sheet */}
               {showQualityMenu && (
                 <div className="absolute inset-0 z-30 bg-black/40">
                   <div className="absolute bottom-0 w-full rounded-t-2xl bg-white p-4">
-                    <p className="mb-3 text-sm font-semibold">
-                      Video Quality
-                    </p>
+                    <p className="mb-3 text-sm font-semibold">Video Quality</p>
 
                     {qualities.map((q) => (
                       <button

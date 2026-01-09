@@ -539,7 +539,7 @@ Our Engagement Network
           </a>
 
           <a
-            href="https://www.facebook.com/"
+            href="https://www.facebook.com/nexston.corps/"
             target="_blank"
             rel="noreferrer"
             className="hover:text-blue-500 transition"
@@ -548,7 +548,7 @@ Our Engagement Network
           </a>
 
           <a
-            href="https://x.com/"
+            href="https://x.com/Nexston_corps"
             target="_blank"
             rel="noreferrer"
             className="hover:text-white transition"

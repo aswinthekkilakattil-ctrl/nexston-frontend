@@ -106,16 +106,16 @@ function Navbar() {
                 {profileOpen && (
                   <div className="absolute right-0 mt-2 w-52 bg-white border rounded-lg shadow-lg py-2">
                     <DropdownLink to="/profile" onClick={() => setProfileOpen(false)}>
-                      👤 Profile
+                      Profile
                     </DropdownLink>
                     <DropdownLink to="/bills" onClick={() => setProfileOpen(false)}>
-                      💳 Bills
+                      Bills
                     </DropdownLink>
                     <DropdownLink to="/my-certificates" onClick={() => setProfileOpen(false)}>
-                      🎓 My Certificates
+                      My Certificates
                     </DropdownLink>
                     <DropdownLink to="/support" onClick={() => setProfileOpen(false)}>
-                      🧑‍💻 Support
+                      Support
                     </DropdownLink>
                     <button
                       onClick={handleLogout}
@@ -165,13 +165,13 @@ function Navbar() {
           ) : (
             <>
               <MobileLink to="/profile" onClick={() => setMenuOpen(false)}>
-                👤 Profile
+                Profile
               </MobileLink>
               <MobileLink to="/bills" onClick={() => setMenuOpen(false)}>
-                💳 Bills
+                Bills
               </MobileLink>
               <MobileLink to="/my-certificates" onClick={() => setMenuOpen(false)}>
-                🎓 My Certificates
+                My Certificates
               </MobileLink>
               <MobileLink to="/announcements" onClick={() => setMenuOpen(false)}>
                 Announcements
