@@ -29,6 +29,13 @@ import TermsAndConditions from "./pages/TermsAndConditions";
 import RefundPolicy from "./pages/RefundPolicy";
 import ShippingPolicy from "./pages/ShippingPolicy";
 import AboutUs from "./pages/AboutUs";
+import AvailableJobs from "./pages/AvailableJobs";
+import AvailableJobDetail from "./pages/AvailableJobDetail";
+import CoordinatorSignup from "./pages/coordinator/CoordinatorSignup";
+import CoordinatorLogin from "./pages/coordinator/CoordinatorLogin";
+import CoordinatorLayout from "./pages/coordinator/CoordinatorLayout";
+import CoordinatorHome from "./pages/coordinator/CoordinatorHome";
+import CoordinatorProfile from "./pages/coordinator/CoordinatorProfile";
 
 // ===============================
 // Private Route Wrapper
@@ -65,17 +72,12 @@ function App() {
 
             {/* Auth */}
             <Route path="/auth/signup" element={<Signup />} />
-            <Route path="/auth/login" element={<Login />} />
+            <Route path="/auth/login" element={<Login  />} />
 
             {/* Dashboard */}
-            <Route
-              path="/dashboard"
-              element={
-                <PrivateRoute>
-                  <Dashboard />
-                </PrivateRoute>
-              }
-            />
+            <Route path="/dashboard" element={<Dashboard />} />
+
+
 
             {/* Course Detail */}
             <Route
@@ -153,6 +155,19 @@ function App() {
             <Route path="/refund-policy" element={<RefundPolicy />} />
             <Route path="/shipping-policy" element={<ShippingPolicy />} />
             <Route path="/aboutus" element={<AboutUs />} />
+            <Route path="/Jobs" element={<AvailableJobs />} />
+            <Route path="/jobs/:id" element={<AvailableJobDetail />} />
+            <Route path="/coordinator/signup" element={<CoordinatorSignup />} />
+            <Route path="/coordinator/login" element={<CoordinatorLogin />} />
+
+
+            <Route path="/coordinator" element={<CoordinatorLayout />}>
+              <Route path="dashboard" element={<CoordinatorHome />} />
+              <Route path="profile" element={<CoordinatorProfile />} />
+
+            </Route>
+
+            
 
 
 

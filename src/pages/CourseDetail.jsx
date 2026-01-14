@@ -51,6 +51,9 @@ const [treeByVideo, setTreeByVideo] = useState({});
 const [attachmentLoading, setAttachmentLoading] = useState({});
 const [testStatusMap, setTestStatusMap] = useState({});
 const [paying, setPaying] = useState(false);
+const [coordinators, setCoordinators] = useState([]);
+const [selectedCoordinator, setSelectedCoordinator] = useState(null);
+
 
 
 
@@ -77,6 +80,13 @@ const fetchContents = async () => {
     setModulesLoading(false);
   }
 };
+const fetchCoordinators = async () => {
+  const res = await api.get("/coordinators/list/");
+  setCoordinators(res.data);
+};
+useEffect(() => {
+  fetchCoordinators();
+}, []);
 
 
   // ------------------------------
@@ -126,6 +136,29 @@ const fetchContents = async () => {
   if (paying) return;
 
   try {
+    // 1️⃣ Fetch coordinators
+    const coordRes = await api.get("/coordinators/list/");
+    const coords = coordRes.data;
+
+    const inputOptions = { none: "No Coordinator" };
+    coords.forEach(c => {
+      inputOptions[c.id] = `${c.coordinator_id} - ${c.full_name}`;
+    });
+
+    // 2️⃣ Show popup
+    const { value: coordinatorId } = await Swal.fire({
+      title: "Select Coordinator",
+      input: "select",
+      inputOptions,
+      inputPlaceholder: "Choose coordinator",
+      showCancelButton: true,
+      confirmButtonText: "Continue to Payment",
+    });
+
+    if (coordinatorId === undefined) return; // cancelled
+
+    const selectedCoordinator = coordinatorId === "none" ? null : coordinatorId;
+
     setPaying(true);
 
     if (!window.Razorpay) {
@@ -137,14 +170,15 @@ const fetchContents = async () => {
       return;
     }
 
-    // 1️⃣ Create order
+    // 3️⃣ Create order with coordinator
     const res = await api.post("/payment/create-order/", {
       course_id: id,
+      coordinator_id: selectedCoordinator,
     });
 
     const { order_id, amount, currency, key_id } = res.data;
 
-    // 2️⃣ Razorpay options
+    // 4️⃣ Razorpay options
     const options = {
       key: key_id,
       amount,
@@ -153,11 +187,11 @@ const fetchContents = async () => {
       description: course.title,
       order_id,
 
-      // ✅ SUCCESS HANDLER
       handler: async (response) => {
         try {
           await api.post("/payment/verify/", {
             course_id: id,
+            coordinator_id: selectedCoordinator,
             razorpay_order_id: response.razorpay_order_id,
             razorpay_payment_id: response.razorpay_payment_id,
             razorpay_signature: response.razorpay_signature,
@@ -169,7 +203,7 @@ const fetchContents = async () => {
           await Swal.fire({
             icon: "success",
             title: "Enrollment successful",
-            text: "You can now access the course.",
+            text: "Coordinator assigned and payment completed.",
             confirmButtonText: "OK",
           });
         } catch (err) {
@@ -183,7 +217,6 @@ const fetchContents = async () => {
         }
       },
 
-      // ❌ USER CANCELLED
       modal: {
         ondismiss: async () => {
           await Swal.fire({
@@ -199,7 +232,6 @@ const fetchContents = async () => {
 
     const rzp = new window.Razorpay(options);
 
-    // ❌ PAYMENT FAILED (BANK / UPI / CARD ERROR)
     rzp.on("payment.failed", async (resp) => {
       const err = resp.error || {};
 
@@ -230,6 +262,7 @@ const fetchContents = async () => {
     setPaying(false);
   }
 };
+
 
   // ------------------------------
   // Fetch video progress

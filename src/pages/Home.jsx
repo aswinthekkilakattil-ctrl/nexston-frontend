@@ -104,8 +104,10 @@ function Home() {
   ];
   const [showText, setShowText] = useState(false);
 
-  const handleApply = () =>
-    user ? navigate("/dashboard") : navigate("/auth/signup");
+  const handleApply = () => {
+  navigate("/dashboard");
+};
+
 
 
   const pageBg = isDark ? "bg-slate-900 text-gray-50" : "bg-white text-gray-900";
