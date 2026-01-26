@@ -19,6 +19,15 @@ import bekolalogo from "../assets/bekola-logo.png";
 import AIChatWidget from "../components/AIChatWidget";
 import { useSwiper } from "swiper/react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import hero1 from "../assets/hero-image1-compressed.jpeg";
+import hero2 from "../assets/hero-image2-compressed.jpeg";
+import hero3 from "../assets/hero-image3-compressed.jpeg";
+import hero4 from "../assets/hero-image4-compressed.jpeg";
+import hero5 from "../assets/hero-image5-compressed.jpeg";
+import mission1 from "../assets/mission-slide1-compressed.jpeg";
+import mission2 from "../assets/mission-slide2-compressed.jpeg";
+import mission3 from "../assets/mission-slide3-compressed.jpeg";
+
 
 
 /* ----------------------------------
@@ -45,6 +54,7 @@ function Home() {
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  
 
 
 
@@ -52,50 +62,52 @@ function Home() {
      SLIDES DATA (unchanged)
   ---------------------------------- */
   const heroSlides = [
-    {
-      title: "Digital Core for Modern Enterprises",
-      sub: "Enterprise-grade software, crafted for scale and security.",
-      img: "https://images.pexels.com/photos/1181533/pexels-photo-1181533.jpeg",
-    },
-    {
-      title: "Business Meets Engineering",
-      sub: "Nexston connects your business vision with clean, modern code.",
-      img: "https://images.pexels.com/photos/3184296/pexels-photo-3184296.jpeg",
-    },
-    {
-      title: "Strategy. Technology. Execution.",
-      sub: "From idea to deployment, we partner across the full lifecycle.",
-      img: "https://images.pexels.com/photos/1181355/pexels-photo-1181355.jpeg",
-    },
-    {
-      title: "AI & Automation at Enterprise Scale",
-      sub: "Transforming business processes with intelligent automation.",
-      img: "https://images.pexels.com/photos/3861964/pexels-photo-3861964.jpeg",
-    },
-    {
-      title: "Future-Ready Engineering Workforce",
-      sub: "Training and deploying the next generation of engineers.",
-      img: "https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg",
-    },
-  ];
+  {
+    title: "Digital Core for Modern Enterprises",
+    sub: "Enterprise-grade software, crafted for scale and security.",
+    img: hero1,
+  },
+  {
+    title: "Business Meets Engineering",
+    sub: "Nexston connects your business vision with clean, modern code.",
+    img: hero2,
+  },
+  {
+    title: "Strategy. Technology. Execution.",
+    sub: "From idea to deployment, we partner across the full lifecycle.",
+    img: hero3,
+  },
+  {
+    title: "AI & Automation at Enterprise Scale",
+    sub: "Transforming business processes with intelligent automation.",
+    img: hero4,
+  },
+  {
+    title: "Future-Ready Engineering Workforce",
+    sub: "Training and deploying the next generation of engineers.",
+    img: hero5,
+  },
+];
+
 
   const missionSlides = [
-    {
-      title: "Building an Industry-Ready Workforce",
-      sub: "Bridging academia and real corporate engineering with hands-on projects.",
-      img: "https://images.pexels.com/photos/3183186/pexels-photo-3183186.jpeg",
-    },
-    {
-      title: "Collaborative IT Solutions",
-      sub: "Cross-disciplinary teams delivering efficient, secure, and scalable digital products.",
-      img: "https://images.pexels.com/photos/3182763/pexels-photo-3182763.jpeg",
-    },
-    {
-      title: "Engineering Excellence & Delivery",
-      sub: "Expert-led development, quality assurance, and deployment-ready solutions built to industry standards.",
-      img: "https://images.pexels.com/photos/3182826/pexels-photo-3182826.jpeg",
-    },
-  ];
+  {
+    title: "Building an Industry-Ready Workforce",
+    sub: "Bridging academia and real corporate engineering with hands-on projects.",
+    img: mission1,
+  },
+  {
+    title: "Collaborative IT Solutions",
+    sub: "Cross-disciplinary teams delivering efficient, secure, and scalable digital products.",
+    img: mission2,
+  },
+  {
+    title: "Engineering Excellence & Delivery",
+    sub: "Expert-led development, quality assurance, and deployment-ready solutions built to industry standards.",
+    img: mission3,
+  },
+];
+
 
   const testimonialImages = [
     "https://images.pexels.com/photos/3184325/pexels-photo-3184325.jpeg",
