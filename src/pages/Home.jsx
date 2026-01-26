@@ -405,7 +405,10 @@ Our Engagement Network
   <button
   type="submit"
   disabled={submitting}
-  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-md font-semibold disabled:opacity-50 stat-gradient-background"
+  className="w-full text-white px-4 py-3 rounded-md font-semibold disabled:opacity-30
+bg-[linear-gradient(90deg,#5B4AE6,#7A42EB)]
+opacity-90 hover:opacity-100 transition"
+
 >
   {submitting ? "Submitting..." : "Submit"}
 </button>
@@ -455,7 +458,7 @@ Our Engagement Network
   </div>
 </section>
 
-      <AIChatWidget className="stat-gradient-background" />
+      <AIChatWidget  />
 
 
       {/* Floating WhatsApp */}

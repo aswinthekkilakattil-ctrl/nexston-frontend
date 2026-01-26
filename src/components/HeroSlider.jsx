@@ -81,10 +81,11 @@ const HeroSlider = memo(({ slides }) => {
 
                     <a
                       href="#services"
-                      className="inline-block px-5 py-3 rounded-md
-                                 font-medium text-white
-                                 stat-gradient-background
-                                 hover:opacity-90 transition"
+                        className="inline-block px-5 py-3 rounded-md
+font-medium text-white
+bg-indigo-600
+hover:bg-indigo-700 transition"
+
                     >
                       Explore Services
                     </a>
