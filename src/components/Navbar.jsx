@@ -49,21 +49,34 @@ function Navbar() {
           {!isCoordinator && (
             <>
               <div className="relative">
-                <button
-                  onClick={() => setCareersOpen(!careersOpen)}
-                  className="nav-link flex items-center gap-1"
-                >
-                  Careers <FiChevronDown size={16} />
-                </button>
+  <button
+    onClick={() => setCareersOpen(!careersOpen)}
+    className="nav-link flex items-center gap-1"
+  >
+    Careers <FiChevronDown size={16} />
+  </button>
 
-                {careersOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-44 bg-white border rounded-md shadow-lg">
-                    <Link to="/jobs" className="block px-4 py-2 hover:bg-gray-100">Available Jobs</Link>
-                    <Link to="/careers/internships" className="block px-4 py-2 hover:bg-gray-100">Internships</Link>
-                    <Link to="/careers/apply" className="block px-4 py-2 hover:bg-gray-100">Apply Now</Link>
-                  </div>
-                )}
-              </div>
+  {careersOpen && (
+    <div className="absolute top-full left-0 mt-2 w-44 bg-white border rounded-md shadow-lg">
+      <Link
+        to="/jobs"
+        onClick={() => setCareersOpen(false)}
+        className="block px-4 py-2 hover:bg-gray-100"
+      >
+        Available Jobs
+      </Link>
+
+      <Link
+        to="/dashboard"
+        onClick={() => setCareersOpen(false)}
+        className="block px-4 py-2 hover:bg-gray-100"
+      >
+        Internships
+      </Link>
+    </div>
+  )}
+</div>
+
 
               <span><Link to="/aboutus" className="nav-link">About Us</Link></span>
               <span><Link to="/contact" className="nav-link">Contact</Link></span>
@@ -133,8 +146,7 @@ function Navbar() {
               {careersOpen && (
                 <div className="pl-4">
                   <MobileLink to="/jobs">Available Jobs</MobileLink>
-                  <MobileLink to="/careers/internships">Internships</MobileLink>
-                  <MobileLink to="/careers/apply">Apply Now</MobileLink>
+                  <MobileLink to="/dashboard">Internships</MobileLink>
                 </div>
               )}
 

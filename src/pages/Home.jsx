@@ -417,13 +417,22 @@ Our Engagement Network
   <button
   type="submit"
   disabled={submitting}
-  className="w-full text-white px-4 py-3 rounded-md font-semibold disabled:opacity-30
-bg-[linear-gradient(90deg,#5B4AE6,#7A42EB)]
-opacity-90 hover:opacity-100 transition"
-
+  className="
+    w-full
+    bg-indigo-600
+    text-white
+    px-5
+    py-2
+    rounded-md
+    font-semibold
+    hover:bg-indigo-700
+    transition
+    disabled:opacity-30
+  "
 >
   {submitting ? "Submitting..." : "Submit"}
 </button>
+
 
   {message && (
     <p className="mt-3 text-sm text-center text-indigo-700">
@@ -439,7 +448,8 @@ opacity-90 hover:opacity-100 transition"
 
 
       {/* INTERNSHIP CTA */}
-      <section className="py-16 stat-gradient-background text-white text-center">
+      <section className="py-16 bg-indigo-600 text-white text-center">
+
   <div className="max-w-4xl mx-auto px-6">
     <h3 className="text-3xl md:text-4xl font-bold mb-4">
       Internship Program 2026
@@ -587,7 +597,7 @@ opacity-90 hover:opacity-100 transition"
     </div>
 
     {/* POLICY LINKS (IMPORTANT FOR RAZORPAY) */}
-    <div className="mt-10 flex flex-wrap justify-center gap-4 text-sm text-gray-400">
+    {/* <div className="mt-10 flex flex-wrap justify-center gap-4 text-sm text-gray-400">
       <Link to="/privacy-policy" className="hover:text-white underline underline-offset-4">
         Privacy Policy
       </Link>
@@ -603,7 +613,7 @@ opacity-90 hover:opacity-100 transition"
       <Link to="/shipping-policy" className="hover:text-white underline underline-offset-4">
         Shipping Policy
       </Link>
-    </div>
+    </div> */}
 
     {/* Bottom Bar */}
     <div className="border-t border-slate-700 mt-6 pt-6 text-center text-sm text-gray-400">

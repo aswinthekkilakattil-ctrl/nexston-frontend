@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+
 const API = import.meta.env.VITE_API_BASE;
 
 function CoordinatorSignup() {
@@ -47,7 +48,6 @@ function CoordinatorSignup() {
         return;
       }
 
-      // Redirect to login after success
       navigate("/coordinator/login");
     } catch {
       setError("Server error. Try again.");
@@ -57,34 +57,116 @@ function CoordinatorSignup() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md mx-auto p-6 space-y-3 shadow-xl rounded-xl bg-white">
-      <h2 className="text-2xl font-bold text-center">Coordinator Signup</h2>
-
-      {error && <p className="text-red-600 text-sm">{error}</p>}
-
-      <input name="full_name" placeholder="Full Name" onChange={handleChange} className="input" />
-      <input name="email" placeholder="Email" onChange={handleChange} className="input" />
-      <input type="password" name="password" placeholder="Password" onChange={handleChange} className="input" />
-      <input type="password" name="confirm_password" placeholder="Confirm Password" onChange={handleChange} className="input" />
-      <input name="phone" placeholder="Phone" onChange={handleChange} className="input" />
-      <input name="college_name" placeholder="College" onChange={handleChange} className="input" />
-      <textarea name="address" placeholder="Address" onChange={handleChange} className="input" />
-      <input type="file" name="photo" onChange={handleChange} />
-
-      <button
-        disabled={loading}
-        className="bg-indigo-600 text-white px-4 py-2 rounded w-full"
+    <section className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-8 space-y-5"
       >
-        {loading ? "Creating Account..." : "Create Account"}
-      </button>
+        {/* Header */}
+        <div className="text-center space-y-1">
+          <h2 className="text-3xl font-bold text-gray-900">
+            Coordinator Signup
+          </h2>
+          <p className="text-sm text-gray-500">
+            Create your coordinator account
+          </p>
+        </div>
 
-      <p className="text-center text-sm">
-        Already have an account?{" "}
-        <Link to="/coordinator/login" className="text-indigo-600 font-medium">
-          Login
-        </Link>
-      </p>
-    </form>
+        {error && (
+          <div className="bg-red-50 text-red-600 text-sm px-4 py-2 rounded-md">
+            {error}
+          </div>
+        )}
+
+        {/* Inputs */}
+        <div className="space-y-3">
+          <input
+            name="full_name"
+            placeholder="Full Name"
+            onChange={handleChange}
+            className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+
+          <input
+            name="email"
+            placeholder="Email Address"
+            onChange={handleChange}
+            className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              onChange={handleChange}
+              className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            />
+
+            <input
+              type="password"
+              name="confirm_password"
+              placeholder="Confirm Password"
+              onChange={handleChange}
+              className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            />
+          </div>
+
+          <input
+            name="phone"
+            placeholder="Phone Number"
+            onChange={handleChange}
+            className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+
+          <input
+            name="college_name"
+            placeholder="College Name"
+            onChange={handleChange}
+            className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+
+          <textarea
+            name="address"
+            placeholder="Address"
+            rows="3"
+            onChange={handleChange}
+            className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
+          />
+
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">
+              Profile Photo
+            </label>
+            <input
+              type="file"
+              name="photo"
+              onChange={handleChange}
+              className="w-full text-sm"
+            />
+          </div>
+        </div>
+
+        {/* Button */}
+        <button
+          disabled={loading}
+          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-semibold transition disabled:opacity-40"
+        >
+          {loading ? "Creating Account..." : "Create Account"}
+        </button>
+
+        {/* Footer */}
+        <p className="text-center text-sm text-gray-600">
+          Already have an account?{" "}
+          <Link
+            to="/coordinator/login"
+            className="text-indigo-600 font-medium hover:underline"
+          >
+            Login
+          </Link>
+        </p>
+      </form>
+    </section>
   );
 }
 

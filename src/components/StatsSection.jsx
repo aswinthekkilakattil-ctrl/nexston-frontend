@@ -16,10 +16,11 @@ export default function StatsSection({ cardBg, mutedText }) {
     <section ref={ref} className={`${cardBg} py-16 md:py-20 text-center`}>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-6xl mx-auto px-6">
         {[
-          ["Enterprise Clients", 24],
-          ["Students Trained", 950],
+          ["Enterprise Clients", 22],
           ["Internships", 220],
-          ["Delivered Projects", 85],
+          ["Delivered Projects", 30],
+          ["Expert Developers", 35]
+
         ].map(([label, value], i) => (
           <div key={i}>
             <h3 className="text-4xl md:text-5xl font-extrabold stat-gradient">
