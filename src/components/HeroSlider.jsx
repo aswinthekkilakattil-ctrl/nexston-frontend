@@ -83,7 +83,7 @@ const HeroSlider = memo(({ slides }) => {
                       href="#services"
                         className="inline-block px-5 py-3 rounded-md
 font-medium text-white
-bg-indigo-600
+bg-indigo-700
 hover:bg-indigo-700 transition"
 
                     >

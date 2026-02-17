@@ -36,6 +36,8 @@ import CoordinatorLogin from "./pages/coordinator/CoordinatorLogin";
 import CoordinatorLayout from "./pages/coordinator/CoordinatorLayout";
 import CoordinatorHome from "./pages/coordinator/CoordinatorHome";
 import CoordinatorProfile from "./pages/coordinator/CoordinatorProfile";
+import CoordinatorPayoutDashboard from "./pages/coordinator/CoordinatorPayoutDashboard";
+import CoordinatorPayoutRequest from "./pages/coordinator/CoordinatorPayoutRequest";
 
 // ===============================
 // Private Route Wrapper
@@ -162,10 +164,14 @@ function App() {
 
 
             <Route path="/coordinator" element={<CoordinatorLayout />}>
-              <Route path="dashboard" element={<CoordinatorHome />} />
-              <Route path="profile" element={<CoordinatorProfile />} />
-
+            <Route index element={<CoordinatorHome />} />
+            <Route path="dashboard" element={<CoordinatorHome />} />
+            <Route path="profile" element={<CoordinatorProfile />} />
             </Route>
+
+            <Route path="/coordinator/payout-dashboard" element={<CoordinatorPayoutDashboard />} />
+            <Route path="/coordinator/request-payout" element={<CoordinatorPayoutRequest />} />
+
 
             
 

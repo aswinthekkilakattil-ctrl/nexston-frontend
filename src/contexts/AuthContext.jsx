@@ -19,10 +19,10 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   // ===============================
-  // RESTORE SESSION
+  // RESTORE SESSION ON APP LOAD
   // ===============================
   useEffect(() => {
-    const storedToken = localStorage.getItem("access_token");
+    const storedToken = localStorage.getItem("auth_token");
 
     if (!storedToken) {
       setLoading(false);
@@ -30,16 +30,17 @@ export function AuthProvider({ children }) {
     }
 
     setToken(storedToken);
-    api.defaults.headers.common.Authorization = `Token ${storedToken}`;
+    api.defaults.headers.common["Authorization"] = `Token ${storedToken}`;
 
     api
-      .get("/auth/me/")
+      .get("/auth/me/") // ✅ Correct path
       .then((res) => {
+        // must return { id, email, role }
         setUser(res.data);
       })
       .catch(() => {
-        localStorage.removeItem("access_token");
-        delete api.defaults.headers.common.Authorization;
+        localStorage.removeItem("auth_token");
+        delete api.defaults.headers.common["Authorization"];
         setUser(null);
         setToken(null);
       })
@@ -56,8 +57,8 @@ export function AuthProvider({ children }) {
 
     const { token, user } = res.data;
 
-    localStorage.setItem("access_token", token);
-    api.defaults.headers.common.Authorization = `Token ${token}`;
+    localStorage.setItem("auth_token", token);
+    api.defaults.headers.common["Authorization"] = `Token ${token}`;
 
     setToken(token);
     setUser(user);
@@ -66,7 +67,7 @@ export function AuthProvider({ children }) {
   };
 
   // ===============================
-  // SIGNUP  ✅ FIXED
+  // SIGNUP
   // ===============================
   const signup = async (email, full_name, gender, password, password2) => {
     const res = await api.post("/auth/signup/", {
@@ -84,11 +85,30 @@ export function AuthProvider({ children }) {
   // LOGOUT
   // ===============================
   const logout = () => {
-    localStorage.removeItem("access_token");
-    delete api.defaults.headers.common.Authorization;
+    localStorage.removeItem("auth_token");
+    delete api.defaults.headers.common["Authorization"];
     setUser(null);
     setToken(null);
   };
+
+  const coordinatorLogin = async (email, phone, password) => {
+  const res = await api.post("/coordinator/login/", {
+    email,
+    phone,
+    password,
+  });
+
+  const { token, user } = res.data;
+
+  localStorage.setItem("auth_token", token);
+  api.defaults.headers.common["Authorization"] = `Token ${token}`;
+
+  setToken(token);
+  setUser(user);
+
+  return user;
+};
+
 
   return (
     <AuthContext.Provider
@@ -97,12 +117,16 @@ export function AuthProvider({ children }) {
         token,
         loading,
         login,
-        signup,        // ✅ NOW DEFINED
+        signup,
         logout,
+        coordinatorLogin,
         isAuthenticated: !!user,
+        
       }}
     >
-      {children}
+      {!loading && children}
     </AuthContext.Provider>
   );
 }
+
+
