@@ -384,10 +384,7 @@ const handleStartTest = (testId) => {
   const submitGithubLink = async () => {
   if (savedGithubLink || isSubmitting) return;
 
-  const allowedLinks = [
-    "https://github.com/Badhranachu/course-app-backend",
-    "https://github.com/Badhranachu/course-app-backend.git",
-  ];
+  
 
   const link = githubLink.trim();
 
@@ -397,30 +394,35 @@ const handleStartTest = (testId) => {
     return;
   }
 
-  // ❌ Strict validation
-  if (!allowedLinks.includes(link)) {
+  // ✅ GitHub repo format validation
+const githubRepoPattern =
+  /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/;
+
+
+  if (!githubRepoPattern.test(link)) {
   Swal.fire({
     icon: "error",
     title: "Invalid GitHub Link",
-    text: "Please provide the correct GitHub repository URL.",
+    text: "Please enter a valid GitHub repository URL (e.g. https://github.com/username/repository-name).",
     confirmButtonText: "OK",
   });
   return; // ❌ STOP submission
 }
-  try {
-    setIsSubmitting(true); // 🔒 lock button
 
-    await api.post(`/certificate/github-link/${id}/`, {
-      github_link: link,
-    });
+try {
+  setIsSubmitting(true); // 🔒 lock button
 
-    setSavedGithubLink(link);
-    setGithubLink("");
-  } catch (err) {
-    alert("Failed to submit Github link");
-  } finally {
-    setIsSubmitting(false); // 🔓 unlock after response
-  }
+  await api.post(`/certificate/github-link/${id}/`, {
+    github_link: link,
+  });
+
+  setSavedGithubLink(link);
+  setGithubLink("");
+} catch (err) {
+  alert("Failed to submit Github link");
+} finally {
+  setIsSubmitting(false); // 🔓 unlock after response
+}
 };
 
 

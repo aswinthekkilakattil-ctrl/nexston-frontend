@@ -9,6 +9,7 @@ function Navbar() {
   const { user, logout } = useAuth();
 
   const isCoordinator = user?.role === "coordinator";
+  const isNormalUser = user && !isCoordinator;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -16,20 +17,18 @@ function Navbar() {
   const profileRef = useRef(null);
 
   const handleLogout = () => {
-  const role = user?.role;
+    const role = user?.role;
+    logout();
 
-  logout();
+    if (role === "coordinator") {
+      navigate("/coordinator/login");
+    } else {
+      navigate("/auth/login");
+    }
 
-  if (role === "coordinator") {
-    navigate("/coordinator/login");
-  } else {
-    navigate("/auth/login");
-  }
-
-  setMenuOpen(false);
-  setProfileOpen(false);
-};
-
+    setMenuOpen(false);
+    setProfileOpen(false);
+  };
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -40,8 +39,17 @@ function Navbar() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-  console.log("USER:", user);
 
+  /* ================= MOBILE LINK COMPONENT ================= */
+  const MobileLink = ({ to, children }) => (
+    <Link
+      to={to}
+      className="block py-3 px-4 hover:bg-gray-100"
+      onClick={() => setMenuOpen(false)}
+    >
+      {children}
+    </Link>
+  );
 
   return (
     <nav className="bg-white shadow-md sticky top-0 z-50 font-[Inter]">
@@ -59,8 +67,8 @@ function Navbar() {
         {/* ================= DESKTOP MENU ================= */}
         <div className="hidden md:flex items-center gap-8">
 
-          {/* ================= NORMAL USER MENU ================= */}
-          {!isCoordinator && (
+          {/* -------- NORMAL USER DESKTOP -------- */}
+          {isNormalUser && (
             <>
               <Link to="/" className="nav-link">Home</Link>
 
@@ -98,25 +106,22 @@ function Navbar() {
             </>
           )}
 
-          {/* ================= COORDINATOR MENU ================= */}
+          {/* -------- COORDINATOR DESKTOP -------- */}
           {isCoordinator && (
-          <>
-            <Link to="/coordinator/dashboard" className="nav-link">
-              Home
-            </Link>
+            <>
+              <Link to="/coordinator/dashboard" className="nav-link">
+                Home
+              </Link>
+              <Link to="/coordinator/profile" className="nav-link">
+                Profile
+              </Link>
+              <Link to="/coordinator/payout-dashboard" className="nav-link">
+                Payout
+              </Link>
+            </>
+          )}
 
-            <Link to="/coordinator/profile" className="nav-link">
-              Profile
-            </Link>
-
-            <Link to="/coordinator/payout-dashboard" className="nav-link">
-              Payout
-            </Link>
-          </>
-        )}
-
-
-          {/* ================= AUTH SECTION ================= */}
+          {/* -------- AUTH SECTION -------- */}
           {!user && (
             <>
               <Link to="/auth/login" className="nav-link">Login</Link>
@@ -131,7 +136,7 @@ function Navbar() {
 
           {user && (
             <>
-              {!isCoordinator && (
+              {isNormalUser && (
                 <Link to="/announcements">
                   <button className="relative text-gray-700 hover:text-indigo-600">
                     <FiBell size={22} />
@@ -152,10 +157,34 @@ function Navbar() {
 
                 {profileOpen && (
                   <div className="absolute right-0 mt-2 w-52 bg-white border rounded-lg shadow-lg py-2">
-                    {!isCoordinator && (
+
+                    {/* Normal User Dropdown */}
+                    {isNormalUser && (
+                      <>
+                        <Link
+                          to="/profile"
+                          className="block px-4 py-2 hover:bg-gray-100"
+                          onClick={() => setProfileOpen(false)}
+                        >
+                          Profile
+                        </Link>
+
+                        <Link
+                          to="/my-certificates"
+                          className="block px-4 py-2 hover:bg-gray-100"
+                          onClick={() => setProfileOpen(false)}
+                        >
+                          My Certificates
+                        </Link>
+                      </>
+                    )}
+
+                    {/* Coordinator Dropdown */}
+                    {isCoordinator && (
                       <Link
-                        to="/profile"
+                        to="/coordinator/profile"
                         className="block px-4 py-2 hover:bg-gray-100"
+                        onClick={() => setProfileOpen(false)}
                       >
                         Profile
                       </Link>
@@ -187,23 +216,52 @@ function Navbar() {
       {menuOpen && (
         <div className="md:hidden bg-white border-t shadow-md">
 
-          {!isCoordinator && (
+          {/* -------- NORMAL USER MOBILE -------- */}
+          {isNormalUser && (
             <>
               <MobileLink to="/">Home</MobileLink>
-              <MobileLink to="/contact">Contact</MobileLink>
               <MobileLink to="/aboutus">About Us</MobileLink>
+              <MobileLink to="/contact">Contact</MobileLink>
+              <div>
+              <button
+                onClick={() => setCareersOpen(!careersOpen)}
+                className="w-full text-left py-3 px-4 flex items-center justify-between hover:bg-gray-100"
+              >
+                Careers
+                <FiChevronDown
+                  size={18}
+                  className={`transition-transform ${
+                    careersOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {careersOpen && (
+                <div className="bg-gray-50">
+                  <MobileLink to="/jobs">Available Jobs</MobileLink>
+                  <MobileLink to="/dashboard">Internships</MobileLink>
+                </div>
+              )}
+            </div>
+              <MobileLink to="/announcements">Announcements</MobileLink>
+              <MobileLink to="/my-certificates">
+                My Certificates
+              </MobileLink>
             </>
           )}
 
+          {/* -------- COORDINATOR MOBILE -------- */}
           {isCoordinator && (
-          <>
-            <MobileLink to="/coordinator/dashboard">Home</MobileLink>
-            <MobileLink to="/coordinator/profile">Profile</MobileLink>
-            <MobileLink to="/coordinator/payout-dashboard">Payout</MobileLink>
-          </>
+            <>
+              <MobileLink to="/coordinator/dashboard">Home</MobileLink>
+              <MobileLink to="/coordinator/profile">Profile</MobileLink>
+              <MobileLink to="/coordinator/payout-dashboard">
+                Payout
+              </MobileLink>
+            </>
           )}
 
-
+          {/* -------- AUTH MOBILE -------- */}
           {!user && (
             <>
               <MobileLink to="/auth/login">Login</MobileLink>
@@ -224,11 +282,5 @@ function Navbar() {
     </nav>
   );
 }
-
-const MobileLink = ({ to, children }) => (
-  <Link to={to} className="block py-3 px-4 hover:bg-gray-100">
-    {children}
-  </Link>
-);
 
 export default Navbar;
