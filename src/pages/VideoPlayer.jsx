@@ -182,22 +182,46 @@ const sendProgress = (force = false) => {
   if (!durationSavedRef.current && duration > 0) {
     durationSavedRef.current = true;
 
+    console.log("Sending duration:", {
+      courseId,
+      videoId,
+      duration
+    });
+
     api.post(
       `/courses/${courseId}/videos/${videoId}/duration/`,
       { duration }
-    ).catch(() => {
+    )
+    .then(() => {
+      console.log("Duration saved successfully");
+    })
+    .catch((err) => {
+      console.error("Duration save failed:", err.response?.data || err.message);
       durationSavedRef.current = false; // retry later if failed
     });
   }
 
   // ✅ Always update progress
+  console.log("Sending progress:", {
+    courseId,
+    videoId,
+    current_time: currentTime
+  });
+
   api.post(
     `/courses/${courseId}/videos/${videoId}/progress/`,
     {
       current_time: currentTime,
     }
-  );
+  )
+  .then((res) => {
+    console.log("Progress saved:", res.data);
+  })
+  .catch((err) => {
+    console.error("Progress save failed:", err.response?.data || err.message);
+  });
 };
+
 
 
   const saveDurationOnce = () => {
