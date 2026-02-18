@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 
 const API = import.meta.env.VITE_API_BASE;
 
 function CoordinatorLogin() {
+  const [showPassword, setShowPassword] = useState(false);
+
   const { setUser } = useAuth();
   const navigate = useNavigate();
 
@@ -70,13 +73,24 @@ const handleLogin = async (e) => {
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-          />
+          <div className="relative">
+  <input
+    type={showPassword ? "text" : "password"}
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    placeholder="Password"
+    className="w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+  />
+
+  <button
+    type="button"
+    onClick={() => setShowPassword(!showPassword)}
+    className="absolute inset-y-0 right-3 flex items-center text-gray-500"
+  >
+    {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+  </button>
+</div>
+
         </div>
 
         <button
@@ -86,15 +100,26 @@ const handleLogin = async (e) => {
           {loading ? "Logging in..." : "Login"}
         </button>
 
-        <p className="text-center text-sm text-gray-600">
-          Don’t have an account?{" "}
-          <Link
-            to="/coordinator/signup"
-            className="text-indigo-600 font-medium hover:underline"
-          >
-            Create Account
-          </Link>
-        </p>
+        <div className="text-center space-y-2 text-sm">
+
+  <Link
+    to="/coordinator/forgot-password"
+    className="text-indigo-600 hover:underline"
+  >
+    Forgot Password?
+  </Link>
+
+  <p className="text-gray-600">
+    Don’t have an account?{" "}
+    <Link
+      to="/coordinator/signup"
+      className="text-indigo-600 font-medium hover:underline"
+    >
+      Create Account
+    </Link>
+  </p>
+
+</div>
       </form>
     </section>
   );

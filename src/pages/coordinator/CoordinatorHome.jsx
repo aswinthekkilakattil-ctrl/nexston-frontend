@@ -102,6 +102,12 @@ function CoordinatorHome() {
         Logged in as: <strong>{user.email}</strong>
       </div>
 
+      <h2 className="text-2xl md:text-3xl font-bold text-slate-800 mb-6 border-b pb-2 inline-block">
+  🎓 Student Details
+</h2>
+<br />
+
+
       {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
 
       {/* ================= INPUT SECTION ================= */}
@@ -131,7 +137,7 @@ function CoordinatorHome() {
           onClick={handleAdd}
           className="bg-indigo-600 hover:bg-indigo-700 text-white rounded px-4 py-2 transition"
         >
-          Add Contact
+          Add Student
         </button>
       </div>
 

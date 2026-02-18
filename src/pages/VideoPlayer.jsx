@@ -80,16 +80,23 @@ export default function VideoPlayer() {
       "progress",
       "current-time",
       "captions",
+      "settings",
       "fullscreen",
     ];
 
+
     const plyrOptions = {
-      controls: isMobile() ? controlsMobile : controlsDesktop,
-      settings: ["quality", "captions"],
-      clickToPlay: true,
-      seekTime: isMobile() ? 10 : 0,
-      captions: { active: true, update: true },
-    };
+  controls: isMobile() ? controlsMobile : controlsDesktop,
+  settings: ["quality", "captions", "speed"],
+  speed: {
+    selected: 1,
+    options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
+  },
+  clickToPlay: true,
+  seekTime: isMobile() ? 10 : 0,
+  captions: { active: true, update: true },
+};
+
 
     if (Hls.isSupported()) {
       const hls = new Hls({

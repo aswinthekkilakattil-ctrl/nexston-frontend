@@ -38,6 +38,8 @@ import CoordinatorHome from "./pages/coordinator/CoordinatorHome";
 import CoordinatorProfile from "./pages/coordinator/CoordinatorProfile";
 import CoordinatorPayoutDashboard from "./pages/coordinator/CoordinatorPayoutDashboard";
 import CoordinatorPayoutRequest from "./pages/coordinator/CoordinatorPayoutRequest";
+import CoordinatorForgotPassword from "./pages/coordinator/CoordinatorForgotPassword";
+import CoordinatorVerifyOTP from "./pages/coordinator/CoordinatorVerifyOTP";
 
 // ===============================
 // Private Route Wrapper
@@ -171,6 +173,10 @@ function App() {
 
             <Route path="/coordinator/payout-dashboard" element={<CoordinatorPayoutDashboard />} />
             <Route path="/coordinator/request-payout" element={<CoordinatorPayoutRequest />} />
+
+            <Route path="/coordinator/forgot-password" element={<CoordinatorForgotPassword />} />
+            <Route path="/coordinator/verify-otp" element={<CoordinatorVerifyOTP />} />
+
 
 
             

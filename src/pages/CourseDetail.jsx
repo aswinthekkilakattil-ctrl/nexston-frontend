@@ -6,6 +6,7 @@ import "./CourseDetail.css"
 import loadingImg from "../assets/loading.png";
 import defaultThumb from "../assets/default-thumb.jpeg";
 import Swal from "sweetalert2";
+import { useAuth } from "../contexts/AuthContext";
 
 
 // ------------------------------
@@ -21,6 +22,8 @@ function formatDescription(text) {
 }
 
 export default function CourseDetail() {
+  const { user } = useAuth();
+
   const { id } = useParams();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,6 +90,21 @@ const fetchCoordinators = async () => {
 useEffect(() => {
   fetchCoordinators();
 }, []);
+
+useEffect(() => {
+  // 🚫 Not logged in
+  if (!user) {
+    navigate("/auth/signup");
+    return;
+  }
+
+  // 🚫 Coordinator trying to access student course
+  if (user.role === "coordinator") {
+    navigate("/coordinator");
+    return;
+  }
+
+}, [user, navigate]);
 
 
   // ------------------------------
@@ -739,67 +757,82 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
             >
               {item.item_type === "video" ? (
                 <>
-                  {/* ---------- Video Thumbnail ---------- */}
-                  <Link
-                    to={`/courses/${id}/video/${item.video_id}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-block"
-                  >
-                    <img
-                      src={defaultThumb}
-                      alt="Video thumbnail"
-                      className="w-48 rounded-lg border hover:shadow-md transition"
-                    />
-                  </Link>
-                  <br />
+                  <div className="bg-slate-50 p-4 rounded-lg">
+      <div className="flex flex-col md:flex-row gap-6 items-start">
 
-                  {/* ---------- Attachments Button ---------- */}
-                  {videoProgress[item.video_id] ? (
-  videoProgress[item.video_id].has_attachment ? (
-    attachmentLoading[item.video_id] ? (
-      <span className="flex items-center gap-2 text-sm text-indigo-500">
-        <span className="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-        Loading files…
-      </span>
-    ) : (
-      <div className="flex gap-4">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            loadAttachmentTree(item.video_id);
-          }}
-          className="text-sm font-medium text-indigo-600 hover:text-indigo-800 underline"
+        {/* 🔹 Video Thumbnail */}
+        <Link
+          to={`/courses/${id}/video/${item.video_id}`}
+          onClick={(e) => e.stopPropagation()}
+          className="shrink-0"
         >
-          View Code Files
-        </button>
+          <img
+            src={defaultThumb}
+            alt="Video thumbnail"
+            className="w-48 rounded-lg border hover:shadow-md transition"
+          />
+        </Link>
 
-        <button
-  onClick={(e) => {
-    e.stopPropagation();
-    window.open(
-      `/api/courses/${id}/videos/${item.video_id}/attachment-download/`,
-      "_blank"
-    );
-  }}
-  className="
-    inline-flex items-center gap-2
-    px-3 py-1.5
-    rounded-md
-    border border-slate-300
-    text-slate-700 text-sm font-medium
-    hover:bg-slate-100
-    transition
-  "
->
-  ⬇️ Download
-</button>
+        {/* 🔹 Description */}
+        {item.description && (
+          <div
+            className="text-slate-600 flex-1 [&_ul]:list-disc [&_ul]:pl-6"
+            dangerouslySetInnerHTML={{ __html: item.description }}
+          />
+        )}
+
+      </div>
+    </div>
+
+                                    <br />
+
+                                    {/* ---------- Attachments Button ---------- */}
+                                    {videoProgress[item.video_id] ? (
+                    videoProgress[item.video_id].has_attachment ? (
+                      attachmentLoading[item.video_id] ? (
+                        <span className="flex items-center gap-2 text-sm text-indigo-500">
+                          <span className="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                          Loading files…
+                        </span>
+                      ) : (
+                        <div className="flex gap-4">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              loadAttachmentTree(item.video_id);
+                            }}
+                            className="text-sm font-medium text-indigo-600 hover:text-indigo-800 underline"
+                          >
+                            View Code Files
+                          </button>
+
+                          <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.open(
+                        `/api/courses/${id}/videos/${item.video_id}/attachment-download/`,
+                        "_blank"
+                      );
+                    }}
+                    className="
+                      inline-flex items-center gap-2
+                      px-3 py-1.5
+                      rounded-md
+                      border border-slate-300
+                      text-slate-700 text-sm font-medium
+                      hover:bg-slate-100
+                      transition
+                    "
+                  >
+                    ⬇️ Download
+                  </button>
 
 
 
       </div>
     )
   ) : (
-    <span className="text-sm text-slate-400 italic">No files</span>
+    <span className="text-sm text-slate-400 italic"></span>
   )
 ) : (
   <span className="text-sm text-slate-400 italic">Checking files…</span>

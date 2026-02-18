@@ -322,7 +322,6 @@ function Navbar() {
                 </div>
               )}
             </div>
-              <MobileLink to="/announcements">Announcements</MobileLink>
             </>
           )}
 

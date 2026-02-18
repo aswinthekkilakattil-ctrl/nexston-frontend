@@ -1,9 +1,18 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 
 const API = import.meta.env.VITE_API_BASE;
 
 function CoordinatorSignup() {
+
+  const [showPassword, setShowPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+
+  const [photoPreview, setPhotoPreview] = useState(null);
+const fileInputRef = useRef(null);
+
   const navigate = useNavigate();
   const [form, setForm] = useState({
     full_name: "",
@@ -21,7 +30,28 @@ function CoordinatorSignup() {
   const handleChange = (e) => {
     const { name, value, files } = e.target;
     setForm({ ...form, [name]: files ? files[0] : value });
+
+
+
+  if (name === "photo" && files && files[0]) {
+    setPhotoPreview(URL.createObjectURL(files[0]));
+  }
   };
+
+const handleClearPhoto = () => {
+  setPhotoPreview(null);
+
+  setForm(prev => ({
+    ...prev,
+    photo: null,
+  }));
+
+  if (fileInputRef.current) {
+    fileInputRef.current.value = "";
+  }
+};
+
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -95,22 +125,47 @@ function CoordinatorSignup() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <input
-              type="password"
-              name="password"
-              placeholder="Password"
-              onChange={handleChange}
-              className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-            />
 
-            <input
-              type="password"
-              name="confirm_password"
-              placeholder="Confirm Password"
-              onChange={handleChange}
-              className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-            />
-          </div>
+  {/* Password */}
+  <div className="relative">
+    <input
+      type={showPassword ? "text" : "password"}
+      name="password"
+      placeholder="Password"
+      onChange={handleChange}
+      className="w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+    />
+
+    <button
+      type="button"
+      onClick={() => setShowPassword(!showPassword)}
+      className="absolute inset-y-0 right-3 flex items-center text-gray-500"
+    >
+      {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+    </button>
+  </div>
+
+  {/* Confirm Password */}
+  <div className="relative">
+    <input
+      type={showConfirmPassword ? "text" : "password"}
+      name="confirm_password"
+      placeholder="Confirm Password"
+      onChange={handleChange}
+      className="w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+    />
+
+    <button
+      type="button"
+      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+      className="absolute inset-y-0 right-3 flex items-center text-gray-500"
+    >
+      {showConfirmPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+    </button>
+  </div>
+
+</div>
+
 
           <input
             name="phone"
@@ -128,23 +183,44 @@ function CoordinatorSignup() {
 
           <textarea
             name="address"
-            placeholder="Address"
+            placeholder="Permanent Address"
             rows="3"
             onChange={handleChange}
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
           />
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Profile Photo
-            </label>
-            <input
-              type="file"
-              name="photo"
-              onChange={handleChange}
-              className="w-full text-sm"
-            />
-          </div>
+  <label className="block text-sm font-medium text-gray-600 mb-1">
+    Profile Photo
+  </label>
+
+  <input
+    type="file"
+    name="photo"
+    ref={fileInputRef}
+    onChange={handleChange}
+    className="w-full text-sm"
+  />
+
+  {/* Preview */}
+  {photoPreview && (
+    <div className="mt-3 relative w-32">
+      <img
+        src={photoPreview}
+        alt="Preview"
+        className="w-32 h-32 object-cover rounded-lg border"
+      />
+
+      <button
+        type="button"
+        onClick={handleClearPhoto}
+        className="absolute top-1 right-1 bg-red-600 text-white text-xs px-2 py-1 rounded"
+      >
+        Clear
+      </button>
+    </div>
+  )}
+</div>  
         </div>
 
         {/* Button */}
