@@ -124,6 +124,38 @@ function Navbar() {
           {/* -------- AUTH SECTION -------- */}
           {!user && (
             <>
+            <Link to="/" className="nav-link">Home</Link>
+
+            <div className="relative">
+                <button
+                  onClick={() => setCareersOpen(!careersOpen)}
+                  className="nav-link flex items-center gap-1"
+                >
+                  Careers <FiChevronDown size={16} />
+                </button>
+
+                {careersOpen && (
+                  <div className="absolute top-full left-0 mt-2 w-44 bg-white border rounded-md shadow-lg">
+                    <Link
+                      to="/jobs"
+                      onClick={() => setCareersOpen(false)}
+                      className="block px-4 py-2 hover:bg-gray-100"
+                    >
+                      Available Jobs
+                    </Link>
+
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setCareersOpen(false)}
+                      className="block px-4 py-2 hover:bg-gray-100"
+                    >
+                      Internships
+                    </Link>
+                  </div>
+                )}
+              </div>
+              <Link to="/aboutus" className="nav-link">About Us</Link>
+
               <Link to="/auth/login" className="nav-link">Login</Link>
               <Link
                 to="/auth/signup"
@@ -266,6 +298,31 @@ function Navbar() {
             <>
               <MobileLink to="/auth/login">Login</MobileLink>
               <MobileLink to="/auth/signup">Sign Up</MobileLink>
+              <MobileLink to="/">Home</MobileLink>
+              <MobileLink to="/aboutus">About Us</MobileLink>
+              <MobileLink to="/contact">Contact</MobileLink>
+              <div>
+              <button
+                onClick={() => setCareersOpen(!careersOpen)}
+                className="w-full text-left py-3 px-4 flex items-center justify-between hover:bg-gray-100"
+              >
+                Careers
+                <FiChevronDown
+                  size={18}
+                  className={`transition-transform ${
+                    careersOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {careersOpen && (
+                <div className="bg-gray-50">
+                  <MobileLink to="/jobs">Available Jobs</MobileLink>
+                  <MobileLink to="/dashboard">Internships</MobileLink>
+                </div>
+              )}
+            </div>
+              <MobileLink to="/announcements">Announcements</MobileLink>
             </>
           )}
 
