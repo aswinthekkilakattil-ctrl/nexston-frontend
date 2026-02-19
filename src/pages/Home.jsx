@@ -7,6 +7,7 @@ import { FaInstagram, FaFacebookF, FaLinkedinIn } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
 
+
 import { Link } from "react-router-dom";
 
 const offerings = [
@@ -203,6 +204,8 @@ const validateImage = (url) =>
 
 
   function Home() {
+    const [newsLimit, setNewsLimit] = useState(6);
+
   // ---------------- STATES ----------------
   const [counts, setCounts] = useState({
     projects: 0,
@@ -250,6 +253,23 @@ const validateImage = (url) =>
     frameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frameId);
   }, []);
+
+
+  useEffect(() => {
+  const handleResize = () => {
+    if (window.innerWidth <= 640) {
+      setNewsLimit(3);
+    } else {
+      setNewsLimit(6);
+    }
+  };
+
+  handleResize(); // run once on load
+  window.addEventListener("resize", handleResize);
+
+  return () => window.removeEventListener("resize", handleResize);
+}, []);
+
 
   // ---------------- FORM HANDLERS ----------------
   const handleChange = (e) => {
@@ -357,7 +377,7 @@ const validateImage = (url) =>
       } catch (err) {
         if (isMounted && err.name !== "AbortError") {
           const randomizedFallback = shuffle(fallbackNews)
-            .slice(0, NEWS_COUNT)
+.slice(0, newsLimit)
             .map((item, idx) => ({
             ...item,
             backupImage: backupNewsImages[idx % backupNewsImages.length],
@@ -384,8 +404,9 @@ const validateImage = (url) =>
 
   useEffect(() => {
     const nextItems = newsPool
-      .filter((item) => !brokenNewsImages.includes(item.image))
-      .slice(0, NEWS_COUNT);
+  .filter((item) => !brokenNewsImages.includes(item.image))
+  .slice(0, newsLimit);
+
 
     if (nextItems.length >= NEWS_COUNT) {
       setNewsItems(nextItems);
