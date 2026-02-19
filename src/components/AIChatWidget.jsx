@@ -121,7 +121,7 @@ useEffect(() => {
     "
     aria-label="AI Chat"
   >
-    <FiMessageSquare size={22} />
+    <FiMessageSquare size={20} />
   </button>
 )}
 
