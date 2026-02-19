@@ -78,59 +78,55 @@ function Signup() {
   // SIGNUP
   // ===============================
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+  e.preventDefault();
+  setError("");
 
-    if (!otpVerified) {
-      setError("Please verify your email first");
-      return;
-    }
+  if (!otpVerified) {
+    setError("Please verify your email first");
+    return;
+  }
 
-    if (formData.password !== formData.password2) {
-      setError("Passwords do not match");
-      return;
-    }
+  if (formData.password !== formData.password2) {
+    setError("Passwords do not match");
+    return;
+  }
 
-    setLoading(true);
+  setLoading(true);
 
-    try {
-  await signup(
-    formData.email,
-    formData.full_name,
-    formData.gender,
-    formData.password,
-    formData.password2
-  );
+  try {
+    await signup(
+      formData.email,
+      formData.full_name,
+      formData.gender,
+      formData.password,
+      formData.password2
+    );
 
-  await Swal.fire({
-    icon: "success",
-    title: "Signup Successful",
-    text: "Please login to continue",
-    confirmButtonText: "OK",
-  });
+    await Swal.fire({
+      icon: "success",
+      title: "Signup Successful",
+      text: "Please login to continue",
+      confirmButtonText: "OK",
+    });
 
-  navigate("/auth/login");
+    // ✅ Redirect to login page
+    navigate("/auth/login");
 
-} catch (err) {
-  const errorMsg = err.response?.data?.errors
-    ? Object.values(err.response.data.errors).flat().join(", ")
-    : "Signup failed";
+  } catch (err) {
+    const errorMsg = err.response?.data?.errors
+      ? Object.values(err.response.data.errors).flat().join(", ")
+      : "Signup failed";
 
-  Swal.fire({
-  toast: true,
-  position: "top-end",
-  icon: "success",
-  title: "Signup successful",
-  showConfirmButton: false,
-  timer: 3000,
-});
+    Swal.fire({
+      icon: "error",
+      title: "Signup Failed",
+      text: errorMsg,
+    });
+  } finally {
+    setLoading(false);
+  }
+};
 
-
-} finally {
-  setLoading(false);
-}
-
-  };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-100 px-6 py-10">
