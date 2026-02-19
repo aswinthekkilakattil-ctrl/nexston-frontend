@@ -5,6 +5,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import AIChatWidget from "../components/AIChatWidget";
 
 
+
 const offerings = [
   {
     title: "Product Engineering",
@@ -84,15 +85,86 @@ const stacks = [
   { name: "Vercel", icon: "https://cdn.simpleicons.org/vercel/111111" },
 ];
 
-function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [careersOpen, setCareersOpen] = useState(false);
+const API = import.meta.env.VITE_API_BASE;
+
+
+  function Home() {
+  // ---------------- STATES ----------------
   const [counts, setCounts] = useState({
     projects: 0,
     retention: 0,
     industries: 0,
     support: 0,
   });
+
+  const [formData, setFormData] = useState({
+    full_name: "",
+    phone: "",
+    email: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  // ---------------- STATS ANIMATION ----------------
+  useEffect(() => {
+    const duration = 1400;
+    const startTime = performance.now();
+    let frameId;
+
+    const animate = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      setCounts({
+        projects: Math.round(stats[0].end * eased),
+        retention: Math.round(stats[1].end * eased),
+        industries: Math.round(stats[2].end * eased),
+        support: Math.round(stats[3].end * eased),
+      });
+
+      if (progress < 1) frameId = requestAnimationFrame(animate);
+    };
+
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
+
+  // ---------------- FORM HANDLERS ----------------
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const res = await fetch(`${API}/grow-with-us/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.message || "Something went wrong");
+
+      setMessage(data.message);
+      setFormData({ full_name: "", phone: "", email: "" });
+
+    } catch (err) {
+      setError(err.message || "Submission failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const duration = 1400;
@@ -129,12 +201,15 @@ function Home() {
           <div className="bg-shape bg-shape-b" />
           <div className="hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow">Nexston Corporations Pvt Ltd</p>
-              <h1>
-                Empowering 
-                <br />
-                Businesses.
-              </h1>
+              <h2 className="text-[#2F3A4F] text-xs md:text-base font-semibold tracking-wide">
+  Nexston Corporations Pvt Ltd
+</h2>
+
+              <h1 className="font-semibold">
+  Empowering <br />
+  Businesses.
+</h1>
+
               <p>
               From custom web applications to enterprise ERP and AI-powered solutions, we deliver reliable software that enables sustainable business growth.              </p>
               <div className="hero-actions">
@@ -257,36 +332,76 @@ function Home() {
       </main>
 
       <section id="contact" className="grow-section">
-        <div className="grow-copy">
-          <p className="grow-tag">PARTNERSHIP DESK</p>
-          <h2>Grow With Us</h2>
-          <p>
-            Looking to collaborate, outsource technology solutions, or engage
-            with our engineering teams? Share your details and our corporate
-            representatives will connect with you.
-          </p>
-          <ul>
-            <li>Enterprise software development and consulting</li>
-            <li>Digital engineering and technology partnerships</li>
-            <li>Custom solutions tailored to business objectives</li>
-          </ul>
-        </div>
+      <div className="grow-copy">
+<p className="grow-tag text-xs md:text-base">
+  PARTNERSHIP DESK
+</p>
+        <h2>Grow With Us</h2>
+        <p>
+          Looking to collaborate, outsource technology solutions, or engage
+          with our engineering teams? Share your details and our corporate
+          representatives will connect with you.
+        </p>
+        <ul>
+          <li>Enterprise software development and consulting</li>
+          <li>Digital engineering and technology partnerships</li>
+          <li>Custom solutions tailored to business objectives</li>
+        </ul>
+      </div>
 
-        <form className="grow-form" onSubmit={(e) => e.preventDefault()}>
-          <div className="form-glow form-glow-a" />
-          <div className="form-glow form-glow-b" />
-          <input type="text" placeholder="Full name" aria-label="Full name" />
-          <input
-            type="tel"
-            placeholder="Phone number"
-            aria-label="Phone number"
-          />
-          <input type="email" placeholder="Email address" aria-label="Email address" />
-          <button type="submit" className="btn btn-primary form-submit">
-            Submit
-          </button>
-        </form>
-      </section>
+      <form className="grow-form" onSubmit={handleSubmit}>
+        <div className="form-glow form-glow-a" />
+        <div className="form-glow form-glow-b" />
+
+        {message && (
+          <div className="text-green-600 text-sm bg-green-50 p-2 rounded">
+            {message}
+          </div>
+        )}
+
+        {error && (
+          <div className="text-red-600 text-sm bg-red-50 p-2 rounded">
+            {error}
+          </div>
+        )}
+
+        <input
+          type="text"
+          name="full_name"
+          placeholder="Full name"
+          value={formData.full_name}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          type="tel"
+          name="phone"
+          placeholder="Phone number"
+          value={formData.phone}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          type="email"
+          name="email"
+          placeholder="Email address"
+          value={formData.email}
+          onChange={handleChange}
+          required
+        />
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn btn-primary form-submit disabled:opacity-50"
+        >
+          {loading ? "Submitting..." : "Submit"}
+        </button>
+      </form>
+    </section>
+
 
       <section className="internship-section" id="internship">
         <div className="internship-star internship-star-a">*</div>
@@ -358,7 +473,7 @@ function Home() {
           <div className="footer-col">
             <h3>Connect With Us</h3>
             <div className="social-links">
-              <a href="#" aria-label="Instagram">
+              <a href="https://www.instagram.com/nexston.corps/" aria-label="Instagram">
                 IG
               </a>
               <a href="#" aria-label="Facebook">

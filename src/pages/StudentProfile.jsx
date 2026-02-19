@@ -15,10 +15,11 @@ export default function StudentProfile() {
       .get("/student/profile/")
       .then((res) => {
         setProfile(res.data);
-        setError("");
+        setOriginalProfile(res.data);
+        setLoadError("");
       })
       .catch(() => {
-        setError("Unable to load profile");
+        setLoadError("Unable to load profile");
       })
       .finally(() => setLoading(false));
   }, []);
@@ -34,26 +35,23 @@ export default function StudentProfile() {
   // ================= SAVE PROFILE =================
   const handleSave = async () => {
     setSaving(true);
-    setError("");
+    setSaveError("");
     setSuccess("");
 
     try {
-      const res = await api.patch("/student/profile/", {
-        full_name: profile.full_name,
-        phone: profile.phone,
-        college_name: profile.college_name,
-        github_url: profile.github_url,
-      });
+      const res = await api.patch("/student/profile/", profile);
 
       setProfile(res.data);
+      setOriginalProfile(res.data);
       setEditing(false);
       setSuccess("Profile updated successfully");
     } catch {
-      setError("Failed to update profile");
+      setSaveError("Failed to update profile");
     } finally {
       setSaving(false);
     }
   };
+
 
   // ================= STATES =================
   if (loading) {
