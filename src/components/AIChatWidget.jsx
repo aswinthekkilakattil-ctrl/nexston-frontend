@@ -189,33 +189,44 @@ useEffect(() => {
         </div>
 
         {/* Input */}
-        <div className="border-t bg-white p-3 flex items-center gap-2">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Nexston AI..."
-            className="
-              flex-1 px-3 py-2 text-sm
-              border border-gray-300
-              rounded-full
-              focus:outline-none
-              focus:ring-2 focus:ring-indigo-500
-            "
-            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          />
-          <button
-            onClick={sendMessage}
-            disabled={loading}
-            className="
-              bg-gradient-to-r from-indigo-600 to-purple-600
-              text-white px-4 py-2
-              rounded-full text-sm
-              disabled:opacity-50
-            "
-          >
-            Send
-          </button>
-        </div>
+        {/* Input */}
+<div className="border-t bg-white p-2 flex items-center gap-2">
+
+  <input
+    value={input}
+    onChange={(e) => setInput(e.target.value)}
+    placeholder="Ask Nexston AI..."
+    className="
+      flex-1
+      min-w-0
+      px-3 py-2
+      text-sm
+      border border-gray-300
+      rounded-full
+      focus:outline-none
+      focus:ring-2 focus:ring-indigo-500
+    "
+    onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+  />
+
+  <button
+    onClick={sendMessage}
+    disabled={loading}
+    className="
+      shrink-0
+      bg-gradient-to-r from-indigo-600 to-purple-600
+      text-white
+      px-4 py-2
+      rounded-full
+      text-sm
+      disabled:opacity-50
+    "
+  >
+    Send
+  </button>
+
+</div>
+
       </div>
     )}
   </div>
