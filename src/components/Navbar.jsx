@@ -52,8 +52,10 @@ function Navbar() {
   );
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50 font-[Inter]">
-      <div className="w-full px-6 py-3 flex items-center justify-between">
+    <nav className="bg-white shadow-md sticky top-0 z-50 font-inter font-bold">
+
+
+<div className="w-full px-4 md:pl-[8.5rem] md:pr-[9.3rem] py-3 flex items-center justify-between">
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">

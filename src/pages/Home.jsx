@@ -1,627 +1,389 @@
-// src/pages/Home.jsx
-import { Link, useNavigate } from "react-router-dom";
+
+import "./Home.css";   // 👈 THIS links the CSS
 import { useEffect, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
-import StatsSection from "../components/StatsSection";
-import HeroSlider from "../components/HeroSlider";
-import MissionSlider from "../components/MissionSlider";
-
-
-import "swiper/css";
-import "swiper/css/effect-fade";
-import "swiper/css/pagination";
-import "swiper/css/navigation";
-import "./Home.css";   // 👈 THIS links the CSS
-
-
-import { useAuth } from "../contexts/AuthContext";
-import bekolalogo from "../assets/bekola-logo.png";
 import AIChatWidget from "../components/AIChatWidget";
-import { useSwiper } from "swiper/react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import hero1 from "../assets/hero-image1-compressed.jpeg";
-import hero2 from "../assets/hero-image2-compressed.jpeg";
-import hero3 from "../assets/hero-image3-compressed.jpeg";
-import hero4 from "../assets/hero-image4-compressed.jpeg";
-import hero5 from "../assets/hero-image5-compressed.jpeg";
-import mission1 from "../assets/mission-slide1-compressed.jpeg";
-import mission2 from "../assets/mission-slide2-compressed.jpeg";
-import mission3 from "../assets/mission-slide3-compressed.jpeg";
 
 
+const offerings = [
+  {
+    title: "Product Engineering",
+    desc: "From MVP to enterprise scale, we design, build, and ship digital products with measurable business impact.",
+  },
+  {
+    title: "Cloud & DevOps",
+    desc: "Automated CI/CD, reliable cloud architecture, and observability-first operations for always-on teams.",
+  },
+  {
+    title: "AI Integration",
+    desc: "Practical AI workflows, copilots, and data pipelines that improve speed, quality, and decision-making.",
+  },
+  {
+    title: "Custom Software & ERP",
+    desc: "Custom web applications, business software, and ERP systems built to streamline operations and scale your business.",
+  },
+];
 
-/* ----------------------------------
-   Image preloader (NECESSARY)
----------------------------------- */
-const preloadImages = (urls = []) =>
-  Promise.all(
-    urls.map(
-      (src) =>
-        new Promise((resolve) => {
-          const img = new Image();
-          img.src = src;
-          img.onload = resolve;
-          img.onerror = resolve;
-        })
-    )
-  );
+const stats = [
+  { key: "projects", end: 30, suffix: "+", label: "Projects Delivered" },
+  { key: "retention", end: 96, suffix: "%", label: "Client Retention" },
+  { key: "industries", end: 10, suffix: "+", label: "Industries Served" },
+  { key: "support", end: 24, suffix: "/7", label: "Support Coverage" },
+];
+
+const reasons = [
+  "Business-first execution, not just code delivery",
+  "Cross-functional squads that move from idea to launch fast",
+  "Clear visibility with weekly progress, metrics, and roadmaps",
+  "Security, performance, and scalability built in by default",
+];
+
+const stacks = [
+  { name: "JavaScript", icon: "https://cdn.simpleicons.org/javascript/F7DF1E" },
+  { name: "TypeScript", icon: "https://cdn.simpleicons.org/typescript/3178C6" },
+  { name: "React", icon: "https://cdn.simpleicons.org/react/61DAFB" },
+  { name: "Next.js", icon: "https://cdn.simpleicons.org/nextdotjs/111111" },
+  { name: "Vue", icon: "https://cdn.simpleicons.org/vuedotjs/4FC08D" },
+  { name: "Angular", icon: "https://cdn.simpleicons.org/angular/DD0031" },
+  { name: "Node.js", icon: "https://cdn.simpleicons.org/nodedotjs/339933" },
+  { name: "Express", icon: "https://cdn.simpleicons.org/express/222222" },
+  { name: "Python", icon: "https://cdn.simpleicons.org/python/3776AB" },
+  { name: "Django", icon: "https://cdn.simpleicons.org/django/092E20" },
+  { name: "FastAPI", icon: "https://cdn.simpleicons.org/fastapi/009688" },
+  { name: "Java", icon: "https://cdn.simpleicons.org/openjdk/EA2D2E" },
+  { name: "Spring", icon: "https://cdn.simpleicons.org/spring/6DB33F" },
+  { name: "PHP", icon: "https://cdn.simpleicons.org/php/777BB4" },
+  { name: "Laravel", icon: "https://cdn.simpleicons.org/laravel/FF2D20" },
+  { name: "MongoDB", icon: "https://cdn.simpleicons.org/mongodb/47A248" },
+  { name: "PostgreSQL", icon: "https://cdn.simpleicons.org/postgresql/4169E1" },
+  { name: "MySQL", icon: "https://cdn.simpleicons.org/mysql/4479A1" },
+  { name: "Redis", icon: "https://cdn.simpleicons.org/redis/DC382D" },
+  { name: "Docker", icon: "https://cdn.simpleicons.org/docker/2496ED" },
+  { name: "Kubernetes", icon: "https://cdn.simpleicons.org/kubernetes/326CE5" },
+  {
+    name: "AWS",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  },
+  {
+    name: "Azure",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg",
+  },
+  { name: "Google Cloud", icon: "https://cdn.simpleicons.org/googlecloud/4285F4" },
+  { name: "ChatGPT", icon: "https://api.iconify.design/simple-icons:openai.svg" },
+  { name: "Gemini", icon: "https://cdn.simpleicons.org/googlegemini/8E75B2" },
+  { name: "Claude", icon: "https://cdn.simpleicons.org/anthropic/191919" },
+  {
+    name: "Clawbot",
+    icon: "https://api.iconify.design/mdi:robot-happy-outline.svg?color=%235b56e8",
+  },
+  { name: "GoDaddy", icon: "https://cdn.simpleicons.org/godaddy/1BDBDB" },
+  { name: "Hostinger", icon: "https://cdn.simpleicons.org/hostinger/673DE6" },
+  { name: "Oracle", icon: "https://api.iconify.design/simple-icons:oracle.svg" },
+  { name: "Firebase", icon: "https://cdn.simpleicons.org/firebase/FFCA28" },
+  { name: "GitHub", icon: "https://cdn.simpleicons.org/github/181717" },
+  { name: "Vercel", icon: "https://cdn.simpleicons.org/vercel/111111" },
+];
 
 function Home() {
-  const navigate = useNavigate();
-  const { user } = useAuth();
-
-  const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  
-
-
-
-  /* ----------------------------------
-     SLIDES DATA (unchanged)
-  ---------------------------------- */
-  const heroSlides = [
-  {
-    title: "Digital Core for Modern Enterprises",
-    sub: "Enterprise-grade software, crafted for scale and security.",
-    img: hero1,
-  },
-  {
-    title: "Business Meets Engineering",
-    sub: "Nexston connects your business vision with clean, modern code.",
-    img: hero2,
-  },
-  {
-    title: "Strategy. Technology. Execution.",
-    sub: "From idea to deployment, we partner across the full lifecycle.",
-    img: hero3,
-  },
-  {
-    title: "AI & Automation at Enterprise Scale",
-    sub: "Transforming business processes with intelligent automation.",
-    img: hero4,
-  },
-  {
-    title: "Future-Ready Engineering Workforce",
-    sub: "Training and deploying the next generation of engineers.",
-    img: hero5,
-  },
-];
-
-
-  const missionSlides = [
-  {
-    title: "Building an Industry-Ready Workforce",
-    sub: "Bridging academia and real corporate engineering with hands-on projects.",
-    img: mission1,
-  },
-  {
-    title: "Collaborative IT Solutions",
-    sub: "Cross-disciplinary teams delivering efficient, secure, and scalable digital products.",
-    img: mission2,
-  },
-  {
-    title: "Engineering Excellence & Delivery",
-    sub: "Expert-led development, quality assurance, and deployment-ready solutions built to industry standards.",
-    img: mission3,
-  },
-];
-
-
-  const testimonialImages = [
-    "https://images.pexels.com/photos/3184325/pexels-photo-3184325.jpeg",
-    "https://images.pexels.com/photos/3183174/pexels-photo-3183174.jpeg",
-    "https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg",
-  ];
-  const [showText, setShowText] = useState(false);
-
-  const handleApply = () => {
-  navigate("/dashboard");
-};
-
-
-
-  const pageBg = isDark ? "bg-slate-900 text-gray-50" : "bg-white text-gray-900";
-  const cardBg = isDark ? "bg-slate-800" : "bg-white";
-  const mutedText = isDark ? "text-gray-300" : "text-gray-600";
-  const borderColor = isDark ? "border-slate-700" : "border-slate-200";
-
-const [form, setForm] = useState({
-  full_name: "",
-  phone: "",
-  email: "",
-});
-
-const [message, setMessage] = useState("");
-
-const handleChange = (e) => {
-  setForm({
-    ...form,
-    [e.target.name]: e.target.value,
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [careersOpen, setCareersOpen] = useState(false);
+  const [counts, setCounts] = useState({
+    projects: 0,
+    retention: 0,
+    industries: 0,
+    support: 0,
   });
-};
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  setSubmitting(true);
-  setMessage("");
-
-  try {
-    const res = await fetch("/api/grow-with-us/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        full_name: form.full_name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-      }),
-    });
-
-    const data = await res.json();
-    setMessage(data.message);
-
-    if (res.ok) {
-      setForm({ full_name: "", phone: "", email: "" });
-    }
-  } catch {
-    setMessage("Something went wrong. Please try again.");
-  } finally {
-    setSubmitting(false);
-  }
-};
-
-
-  /* ----------------------------------
-     LOAD EVERYTHING FIRST
-  ---------------------------------- */
   useEffect(() => {
-  let isMounted = true;
+    const duration = 1400;
+    const startTime = performance.now();
+    let frameId;
 
-  const loadAll = async () => {
-    const allImages = [
-      ...heroSlides.map((s) => s.img),
-      ...missionSlides.map((m) => m.img),
-      ...testimonialImages,
-    ];
+    const animate = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
 
-    try {
-      // preload images + minimum delay
-      await Promise.all([
-        preloadImages(allImages),
-        new Promise((resolve) => setTimeout(resolve, 1000)),
-      ]);
+      setCounts({
+        projects: Math.round(stats[0].end * eased),
+        retention: Math.round(stats[1].end * eased),
+        industries: Math.round(stats[2].end * eased),
+        support: Math.round(stats[3].end * eased),
+      });
 
-      if (isMounted) {
-        setMounted(true);
-        setLoading(false);
+      if (progress < 1) {
+        frameId = requestAnimationFrame(animate);
       }
-    } catch (err) {
-      // even if image fails, do not block UI forever
-      if (isMounted) {
-        setLoading(false);
-      }
-    }
-  };
+    };
 
-  loadAll();
-
-  return () => {
-    isMounted = false;
-  };
-}, []);
-
-
-const partners = [
-  "Kerala Startup Mission",
-  "Dubai Smart Systems",
-  "Kerala Skills Hub",
-  "AI Research Labs",
-  "Future IT Solutions",
-];
-
-const [index, setIndex] = useState(0);
-
-useEffect(() => {
-  const interval = setInterval(() => {
-    setIndex((prev) => (prev + 1) % partners.length);
-  }, 2500); // time per item
-
-  return () => clearInterval(interval);
-}, []);
-
-
-
-
-
-
-  /* ----------------------------------
-     LOADING SCREEN
-  ---------------------------------- */
- if (loading) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
-      <img
-        src={bekolalogo}
-        alt="Loading"
-        className="w-40 md:w-56 animate-pulse"
-      />
-    </div>
-  );
-}
-
-
-  /* ----------------------------------
-     HANDLERS
-  ---------------------------------- */
-  
-  
-
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   return (
-    <div className={`${pageBg} min-h-screen font-sans`}>
-      {/* HERO SLIDER */}
-      {/* HERO SLIDER */}
-<header className="relative w-full h-[78vh] md:h-[82vh] overflow-hidden hero-slider">
-  <HeroSlider slides={heroSlides} />
-</header>
+    <div className="startup-page">
+    
 
+      <main>
+        <section className="hero" id="hero">
+          <div className="bg-shape bg-shape-a" />
+          <div className="bg-shape bg-shape-b" />
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <p className="eyebrow">Nexston Corporations Pvt Ltd</p>
+              <h1>
+                Empowering 
+                <br />
+                Businesses.
+              </h1>
+              <p>
+              From custom web applications to enterprise ERP and AI-powered solutions, we deliver reliable software that enables sustainable business growth.              </p>
+              <div className="hero-actions">
+                <a href="#contact" className="btn btn-primary">
+                  Start a Project
+                </a>
+                <a href="#provide" className="btn btn-ghost">
+                  Explore Services
+                </a>
+              </div>
+            </div>
 
-
-      
-
-
-
-
-      
-
-
-
-
-
-      {/* NEWS / MARQUEE */}
-      <section className={`border-y ${borderColor} ${isDark ? "bg-slate-800" : "bg-gray-50"}`}>
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
-          <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 stat-gradient">Latest at Nexston</span>
-          <div className="overflow-hidden flex-1">
-            <div className="animate-marquee whitespace-nowrap flex gap-10 text-sm text-gray-700">
-              <span>🚀 Launch: AI-enabled internship projects — 2026 batch.</span>
-              <span>🤝 Partnership: Dubai startups collaboration program.</span>
-              <span>🔐 New Cyber Security track for colleges.</span>
-              <span>📣 Corporate skilling seats open — enquire now.</span>
+            <div className="hero-visual">
+              <div className="glass-board">
+                <div className="orbit orbit-one" />
+                <div className="orbit orbit-two" />
+                <div className="core-node">
+                  <span>Realtime Delivery Engine</span>
+                </div>
+                <div className="floating floating-one">
+                  <strong>+38%</strong>
+                  <span>Deployment Speed</span>
+                </div>
+                <div className="floating floating-two">
+                  <strong>99.95%</strong>
+                  <span>Uptime Goal</span>
+                </div>
+                <div className="floating floating-three">
+                  <strong>AI-Ready</strong>
+                  <span>Data + Apps + Ops</span>
+                </div>
+                <div className="signal signal-a" />
+                <div className="signal signal-b" />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* STATS / COUNTERS */}
-      
-      <StatsSection cardBg={cardBg} mutedText={mutedText} />
+        <section id="provide" className="section">
+          <div className="section-head">
+            <p>WHAT WE PROVIDE</p>
+            <h2>Services designed for high-growth teams</h2>
+          </div>
+          <div className="card-grid">
+            {offerings.map((item) => (
+              <article className="service-card" key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-
-
-      {/* MISSION SLIDER (Teamwork / Collaboration) */}
-      <section className="max-w-6xl mx-auto px-4 md:px-6 py-10">
-        <h2 className="mission text-3xl md:text-4xl font-bold mb-6 text-center">Our Mission & Approach</h2>
-
-        <div className="relative w-full h-[60vh] md:h-[56vh] rounded-xl overflow-hidden shadow-lg">
-  <MissionSlider slides={missionSlides} />
-</div>
-
-      </section>
-
-      {/* SERVICES (target) */}
-      <section id="services" className={`${isDark ? "bg-slate-800" : "bg-gray-50"} py-16`}>
-        <div className="max-w-7xl mx-auto px-6">
-          <h2 className="text-3xl md:text-4xl font-bold mb-10 text-center">Core Capabilities</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                title: "Digital Engineering",
-                desc: "Cloud-native platforms, scalable SaaS apps, and automation for enterprise workflows.",
-              },
-              {
-                title: "Cyber Security",
-                desc: "Threat assessments, VAPT, secure SDLC guidance and awareness programs.",
-              },
-              {
-                title: "AI & Data",
-                desc: "Chatbots, ML pipelines and analytics that turn data into decisions.",
-              },
-            ].map((c, i) => (
-              <div key={i} className={`${cardBg} p-6 rounded-2xl shadow-sm hover:shadow-lg transition`}>
-                <h4 className="text-2xl font-semibold text-indigo-600 mb-3 stat-gradient">{c.title}</h4>
-                <p className={`${mutedText} leading-7`}>{c.desc}</p>
+        <section id="about" className="section section-split">
+          <div>
+            <div className="section-head">
+              <p>WHO WE ARE</p>
+              <h2>A product-minded team of engineers, designers, and builders</h2>
+            </div>
+            <p className="section-text">
+              We are a modern IT startup focused on turning complex ideas into
+              reliable digital products. Our teams combine startup agility with
+              enterprise discipline so founders and business leaders can scale
+              with confidence.
+            </p>
+          </div>
+          <div className="stats-panel">
+            {stats.map((stat) => (
+              <div key={stat.label} className="stat-box">
+                <h3>
+                  {counts[stat.key]}
+                  {stat.suffix}
+                </h3>
+                <p>{stat.label}</p>
               </div>
             ))}
           </div>
+        </section>
+
+        <section id="why" className="section">
+          <div className="section-head">
+            <p>WHY US</p>
+            <h2>Execution quality that compounds over time</h2>
+          </div>
+          <div className="why-list">
+            {reasons.map((reason) => (
+              <div className="why-item" key={reason}>
+                <span className="dot" />
+                <p>{reason}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="section stack-section" id="stack">
+          <div className="section-head">
+            <p>OUR STACK</p>
+            <h2>Technologies We Use to Build Reliable Digital Products</h2>
+          </div>
+          <p className="stack-subtitle">
+            From frontend to cloud infrastructure, we work with proven tools
+            and modern platforms to deliver quality at speed.
+          </p>
+          <div className="stack-cloud">
+            {stacks.map((item, index) => (
+              <div
+                className="stack-chip"
+                key={item.name}
+                style={{
+                  animationDelay: `${(index % 8) * 0.35}s`,
+                  animationDuration: `${5 + (index % 6)}s`,
+                }}
+              >
+                <img src={item.icon} alt={`${item.name} logo`} loading="lazy" />
+                <span>{item.name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <section id="contact" className="grow-section">
+        <div className="grow-copy">
+          <p className="grow-tag">PARTNERSHIP DESK</p>
+          <h2>Grow With Us</h2>
+          <p>
+            Looking to collaborate, outsource technology solutions, or engage
+            with our engineering teams? Share your details and our corporate
+            representatives will connect with you.
+          </p>
+          <ul>
+            <li>Enterprise software development and consulting</li>
+            <li>Digital engineering and technology partnerships</li>
+            <li>Custom solutions tailored to business objectives</li>
+          </ul>
         </div>
+
+        <form className="grow-form" onSubmit={(e) => e.preventDefault()}>
+          <div className="form-glow form-glow-a" />
+          <div className="form-glow form-glow-b" />
+          <input type="text" placeholder="Full name" aria-label="Full name" />
+          <input
+            type="tel"
+            placeholder="Phone number"
+            aria-label="Phone number"
+          />
+          <input type="email" placeholder="Email address" aria-label="Email address" />
+          <button type="submit" className="btn btn-primary form-submit">
+            Submit
+          </button>
+        </form>
       </section>
 
-      {/* PARTNERS MARQUEE */}
-      <section className={`${cardBg} py-12`}>
-  <div className="max-w-7xl mx-auto px-6 text-center">
-  <h3 className="text-2xl font-semibold mb-6">
-Our Engagement Network
-  </h3>
+      <section className="internship-section" id="internship">
+        <div className="internship-star internship-star-a">*</div>
+        <div className="internship-star internship-star-b">*</div>
+        <div className="internship-star internship-star-c">*</div>
+        <div className="internship-inner">
+          <p className="internship-kicker">PROGRAM ANNOUNCEMENT</p>
+          <h2>Internship Program 2026</h2>
+          <p>
+            Hands-on projects, mentorship and placement guidance - join the
+            next cohort.
+          </p>
+          <a href="/dashboard" className="btn internship-btn">
+            Apply Now <span aria-hidden="true">-&gt;</span>
+          </a>
+        </div>
+      </section>
+            <div className="fixed bottom-6 right-6 flex flex-col items-end gap-4 z-50">
 
-  <div className="ticker-container">
-    <div className="ticker-track">
-      <span>Academic Institutions</span>
-<span>Final-Year Students</span>
-<span>Early-Stage Startups</span>
-<span>Independent Tech Teams</span>
-<span>Small Businesses</span>
+  <AIChatWidget />
 
-    </div>
-  </div>
-</div>
+  <a
+    href="https://wa.me/918301981869?text=Hi%20%0AI%20am%20interested%20in%20your%20IT%20services.%0ACould%20you%20please%20share%20more%20details%20about%20your%20company%20and%20offerings?"
+    target="_blank"
+    rel="noreferrer"
+    className="
+      bg-green-500 text-white
+      p-4 rounded-full
+      shadow-xl text-2xl
+      hover:scale-105 transition-all duration-300
+    "
+    aria-label="WhatsApp"
+  >
+    <FaWhatsapp />
+  </a>
 
-</section>
-
-
-
-      {/* GROW WITH US FORM */}
-      <section className={`${isDark ? "bg-slate-900" : "bg-white"} py-16`}>
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div>
-  <h3 className="text-3xl font-bold mb-3">Grow With Us</h3>
-
-  <p className={`${mutedText} mb-6`}>
-    Looking to collaborate, outsource technology solutions, or engage with our
-    engineering teams? Share your details and our corporate representatives will
-    connect with you.
-  </p>
-
-  <ul className="text-sm text-gray-600 space-y-2">
-    <li>• Enterprise software development & consulting</li>
-    <li>• Digital engineering and technology partnerships</li>
-    <li>• Custom solutions tailored to business objectives</li>
-  </ul>
 </div>
 
 
-            <form
-  onSubmit={handleSubmit}
-  className="bg-indigo-50 p-6 rounded-xl shadow-sm"
->
-  <input
-    name="full_name"
-    value={form.full_name}
-    onChange={handleChange}
-    placeholder="Full name"
-    required
-    className="w-full p-3 rounded-md mb-3 border"
-  />
-
-  <input
-    name="phone"
-    value={form.phone}
-    onChange={handleChange}
-    placeholder="Phone number"
-    required
-    className="w-full p-3 rounded-md mb-3 border"
-  />
-
-  <input
-    name="email"
-    value={form.email}
-    onChange={handleChange}
-    placeholder="Email address"
-    type="email"
-    required
-    className="w-full p-3 rounded-md mb-4 border"
-  />
-
-  <button
-  type="submit"
-  disabled={submitting}
-  className="
-    w-full
-    bg-indigo-600
-    text-white
-    px-5
-    py-2
-    rounded-md
-    font-semibold
-    hover:bg-indigo-700
-    transition
-    disabled:opacity-30
-  "
->
-  {submitting ? "Submitting..." : "Submit"}
-</button>
 
 
-  {message && (
-    <p className="mt-3 text-sm text-center text-indigo-700">
-      {message}
-    </p>
-  )}
-</form>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="footer-col">
+            <h3>Nexston Corporations Pvt Ltd</h3>
+            <p>
+              Nexston Corporations Pvt Ltd delivers enterprise software
+              solutions, digital engineering services, and industry-aligned
+              skilling programs focused on practical, real-world learning.
+            </p>
+          </div>
+
+          <div className="footer-col">
+            <h3>Corporate Office</h3>
+            <p>
+              No. 4/461, 2nd Floor, Suite #697,
+              <br />
+              Valamkottil Towers, Judgemukku,
+              <br />
+              Kakkanad, Kochi - 682021
+            </p>
+            <p>
+              Email: support@nexston.in
+              <br />
+              Phone: +91 8301981869
+            </p>
+          </div>
+
+          <div className="footer-col">
+            <h3>Connect With Us</h3>
+            <div className="social-links">
+              <a href="#" aria-label="Instagram">
+                IG
+              </a>
+              <a href="#" aria-label="Facebook">
+                Fb
+              </a>
+              <a href="#" aria-label="X">
+                X
+              </a>
+              <a href="#" aria-label="LinkedIn">
+                in
+              </a>
+            </div>
+            <p>
+              All certificates issued by Nexston can be verified through our
+              official certificate verification portal.
+            </p>
+            <button type="button" className="verify-btn">
+              Verify Certificate
+            </button>
           </div>
         </div>
-      </section>
-
-      
-
-
-      {/* INTERNSHIP CTA */}
-      <section className="py-16 bg-indigo-700 text-white text-center">
-
-  <div className="max-w-4xl mx-auto px-6">
-    <h3 className="text-3xl md:text-4xl font-bold mb-4">
-      Internship Program 2026
-    </h3>
-
-    <p className="mb-6">
-      Hands-on projects, mentorship and placement guidance — join the next cohort.
-    </p>
-
-    <button
-  onClick={handleApply}
-  className="
-    inline-block
-    px-6 py-3
-    rounded-md
-    font-semibold
-    text-white
-    border border-white
-    bg-transparent
-    hover:bg-white
-    hover:text-slate-900
-    transition
-  "
->
-  Apply Now →
-</button>
-
-  </div>
-</section>
-
-      <AIChatWidget  />
-
-
-      {/* Floating WhatsApp */}
-     <a
-  href="https://wa.me/918301981869?text=Hi%20%0AI%20am%20interested%20in%20your%20IT%20services.%0ACould%20you%20please%20share%20more%20details%20about%20your%20company%20and%20offerings?"
-  target="_blank"
-  rel="noreferrer"
-  className="fixed bottom-6 right-6 bg-green-500 text-white p-4 rounded-full shadow-xl text-2xl z-40"
-  aria-label="WhatsApp"
->
-  <FaWhatsapp />
-</a>
-      {/* Footer */}
-<footer className="bg-slate-900 text-gray-300">
-  <div className="max-w-7xl mx-auto px-6 py-10">
-
-    {/* MAIN GRID */}
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
-
-      {/* Company Info */}
-      <div className="max-w-sm">
-        <h4 className="text-lg font-semibold text-white mb-3 text-left">
-          Nexston Corporations Pvt Ltd
-        </h4>
-
-        <p className="text-sm text-gray-400 leading-relaxed text-left">
-          Nexston Corporations Pvt Ltd delivers enterprise software solutions,
-          digital engineering services, and industry-aligned skilling programs
-          focused on practical, real-world learning.
-        </p>
-
-        <p className="mt-3 text-sm text-gray-500 leading-relaxed text-left">
-          All certificates issued by Nexston can be verified through our official
-          certificate verification portal.
-        </p>
-
-        <Link
-          to="/verify-certificate"
-          className="mt-3 inline-block text-sm font-medium text-gray-300 hover:text-white underline underline-offset-4"
-        >
-          Verify Certificate
-        </Link>
-      </div>
-
-      {/* Address */}
-      <div className="max-w-sm">
-        <h4 className="text-lg font-semibold text-white mb-3 text-left">
-          Corporate Office
-        </h4>
-
-        <p className="text-sm text-gray-400 leading-relaxed text-left">
-          No. 4/461, 2nd Floor, Suite #697,<br />
-          Valamkottil Towers, Judgemukku,<br />
-          Kakkanad, Kochi – 682021<br /><br />
-
-          Email:{" "}
-          <a href="mailto:support@nexston.in" className="hover:text-white">
-            support@nexston.in
-          </a>
-          <br />
-
-          Phone:{" "}
-          <a href="tel:+918301981869" className="hover:text-white">
-            +91 8301981869
-          </a>
-        </p>
-      </div>
-
-      {/* Social Links */}
-      <div className="max-w-sm">
-        <h4 className="text-lg font-semibold text-white mb-3 text-left">
-          Connect With Us
-        </h4>
-
-        <div className="flex gap-5 text-xl mt-1">
-          <a
-            href="https://www.instagram.com/nexston.corps/"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-pink-500 transition"
-          >
-            <i className="fa-brands fa-instagram"></i>
-          </a>
-
-          <a
-            href="https://www.facebook.com/nexston.corps/"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-blue-500 transition"
-          >
-            <i className="fab fa-facebook-f" />
-          </a>
-
-          <a
-            href="https://x.com/Nexston_corps"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-white transition"
-          >
-            <i className="fab fa-x-twitter" />
-          </a>
-
-          <a
-            href="https://www.linkedin.com/company/nexston-corporations-pvt-ltd/posts/?feedView=all"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-blue-400 transition"
-          >
-            <i className="fab fa-linkedin-in" />
-          </a>
+        <div className="site-footer-bottom">
+          © 2026 Nexston Corporations Pvt Ltd. All rights reserved.
         </div>
-      </div>
-
-    </div>
-
-    {/* POLICY LINKS (IMPORTANT FOR RAZORPAY) */}
-    {/* <div className="mt-10 flex flex-wrap justify-center gap-4 text-sm text-gray-400">
-      <Link to="/privacy-policy" className="hover:text-white underline underline-offset-4">
-        Privacy Policy
-      </Link>
-
-      <Link to="/terms-and-conditions" className="hover:text-white underline underline-offset-4">
-        Terms & Conditions
-      </Link>
-
-      <Link to="/refund-policy" className="hover:text-white underline underline-offset-4">
-        Refund Policy
-      </Link>
-
-      <Link to="/shipping-policy" className="hover:text-white underline underline-offset-4">
-        Shipping Policy
-      </Link>
-    </div> */}
-
-    {/* Bottom Bar */}
-    <div className="border-t border-slate-700 mt-6 pt-6 text-center text-sm text-gray-400">
-      © {new Date().getFullYear()} Nexston Corporations Pvt Ltd. All rights reserved.
-    </div>
-
-  </div>
-</footer>
+      </footer>
 
     </div>
   );

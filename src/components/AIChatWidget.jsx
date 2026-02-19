@@ -81,75 +81,101 @@ export default function AIChatWidget() {
 };
 
   return (
-    <>
-      {/* 🔵 Floating AI Button */}
-      <button
-  onClick={() => setOpen(true)}
-  className="
-    fixed bottom-24 right-6
-    stat-gradient-background
-    text-white p-4 rounded-full
-    shadow-xl z-40
-  "
-  aria-label="AI Chat"
->
-  <FiMessageSquare size={22} />
-</button>
+  <div className="relative flex flex-col items-end">
 
+    {/* AI Button */}
+    <button
+      onClick={() => setOpen(!open)}
+      className="
+        bg-gradient-to-r from-indigo-600 to-purple-600
+        text-white p-4 rounded-full
+        shadow-2xl hover:scale-105
+        transition-all duration-300
+      "
+      aria-label="AI Chat"
+    >
+      {open ? <FiX size={22} /> : <FiMessageSquare size={22} />}
+    </button>
 
-      {/* 🟣 Chat Window */}
-      {open && (
-        <div className="fixed bottom-32 right-6 w-80 h-96 bg-white rounded-xl shadow-2xl z-50 flex flex-col overflow-hidden">
-          
-          {/* Header */}
-          <div className="stat-gradient-background text-white px-4 py-3 flex justify-between items-center">
-            <span className="font-semibold">Nexston AI</span>
-            <button onClick={() => setOpen(false)}>
-              <FiX />
-            </button>
+    {/* Chat Window */}
+    {open && (
+      <div className="
+        absolute bottom-20 right-0
+        w-[360px] h-[500px]
+        bg-white/95 backdrop-blur-lg
+        rounded-2xl shadow-2xl
+        border border-gray-200
+        flex flex-col
+        overflow-hidden
+      ">
+
+        {/* Header */}
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-5 py-4 flex justify-between items-center">
+          <div>
+            <h2 className="font-semibold text-sm">Nexston AI</h2>
+            <p className="text-xs opacity-80">Smart Career Assistant</p>
           </div>
-
-          {/* Messages */}
-          <div className="flex-1 p-3 space-y-2 overflow-y-auto text-sm">
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`p-2 rounded-md max-w-[85%] ${
-                  m.role === "user"
-                    ? "bg-indigo-100 ml-auto text-right"
-                    : "bg-gray-100"
-                }`}
-              >
-                {m.text}
-              </div>
-            ))}
-
-            {loading && (
-              <p className="text-gray-400 text-xs">Nexston AI typing…</p>
-            )}
-
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Input */}
-          <div className="border-t p-2 flex gap-2">
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask Nexston AI…"
-              className="flex-1 border rounded-md px-2 py-1 text-sm"
-              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-            />
-            <button
-              onClick={sendMessage}
-              disabled={loading}
-              className="stat-gradient-background text-white px-3 rounded-md text-sm disabled:opacity-50"
-            >
-              Send
-            </button>
-          </div>
+          <button onClick={() => setOpen(false)}>
+            <FiX size={18} />
+          </button>
         </div>
-      )}
-    </>
-  );
+
+        {/* Messages */}
+        <div className="flex-1 p-4 space-y-3 overflow-y-auto text-sm">
+          {messages.map((m, i) => (
+            <div
+              key={i}
+              className={`max-w-[85%] px-3 py-2 rounded-2xl text-sm ${
+                m.role === "user"
+                  ? "ml-auto bg-indigo-600 text-white rounded-br-sm"
+                  : "bg-gray-100 text-gray-800 rounded-bl-sm"
+              }`}
+            >
+              {m.text}
+            </div>
+          ))}
+
+          {loading && (
+            <div className="text-gray-400 text-xs animate-pulse">
+              Nexston AI is typing...
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input */}
+        <div className="border-t bg-white p-3 flex items-center gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask Nexston AI..."
+            className="
+              flex-1 px-3 py-2 text-sm
+              border border-gray-300
+              rounded-full
+              focus:outline-none
+              focus:ring-2 focus:ring-indigo-500
+            "
+            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+          />
+          <button
+            onClick={sendMessage}
+            disabled={loading}
+            className="
+              bg-gradient-to-r from-indigo-600 to-purple-600
+              text-white px-4 py-2
+              rounded-full text-sm
+              disabled:opacity-50
+            "
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+);
+
+
 }

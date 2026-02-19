@@ -21,12 +21,16 @@ function AvailableJobs() {
           onClick={() => navigate(`/jobs/${job.id}`)}
           className="border rounded-lg p-4 cursor-pointer hover:shadow-lg"
         >
-          <img
-  src={job.image}
-  crossOrigin="anonymous"
-  referrerPolicy="no-referrer"
-  className="h-40 w-full object-cover rounded"
-/>
+          <div className="w-full aspect-video overflow-hidden rounded-lg">
+  <img
+    src={job.image}
+    crossOrigin="anonymous"
+    referrerPolicy="no-referrer"
+    alt={job.name}
+    className="w-full h-full object-cover"
+  />
+</div>
+
 
           <h3 className="text-lg font-semibold mt-2">{job.name}</h3>
           <p>Duration: {job.duration}</p>

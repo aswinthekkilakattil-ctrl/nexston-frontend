@@ -18,7 +18,14 @@ function AvailableJobDetail() {
 
   return (
     <div className="p-6 max-w-3xl mx-auto">
-      <img src={job.image} className="w-full h-64 object-cover rounded" />
+      <div className="w-full aspect-video overflow-hidden rounded-xl">
+  <img
+    src={job.image}
+    alt={job.name}
+    className="w-full h-full object-cover"
+  />
+</div>
+
       <h1 className="text-2xl font-bold mt-4">{job.name}</h1>
       <p className="mt-2">{job.description}</p>
       <p><b>Duration:</b> {job.duration}</p>
