@@ -579,7 +579,8 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
           <div
             className="prose prose-slate max-w-none"
             dangerouslySetInnerHTML={{
-              __html: formatDescription(course.description),
+              __html: course.description,
+
             }}
           />
         </div>
@@ -690,17 +691,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
   <div className="space-y-4">
     {moduleProgress.map((item) => {
-      // 🔍 DEBUG LOGS (VERY IMPORTANT)
-      // console.log("MODULE:", item);
-      // console.log(
-      //   "VIDEO PROGRESS:",
-      //   item.video_id,
-      //   videoProgress[item.video_id]
-      // );
-      // console.log(
-      //   "TREE STATE:",
-      //   treeByVideo[item.video_id]
-      // );
+    
 
       return (
         <div
@@ -826,17 +817,12 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
                   {/* ---------- Tree View ---------- */}
                   {treeByVideo[item.video_id] && (
                     <TreeView
-                      tree={treeByVideo[item.video_id]}
-                      // onSelect={(fp) => {
-                      //   console.log(
-                      //     "📄 Loading file:",
-                      //     fp,
-                      //     "for video:",
-                      //     item.video_id
-                      //   );
-                      //   loadFileContent(item.video_id, fp);
-                      // }}
-                    />
+  tree={treeByVideo[item.video_id]}
+  onSelect={(fp) => {
+    loadFileContent(item.video_id, fp);
+  }}
+/>
+
                   )}
 
                   {/* ---------- Code Viewer ---------- */}
