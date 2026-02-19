@@ -14,11 +14,28 @@ import { useAuth } from "../contexts/AuthContext";
 // ------------------------------
 function formatDescription(text) {
   if (!text) return "";
-  return text
-    . replace(/^- (.*)$/gm, "<li>$1</li>")
-    .replace(/^\d+\. (.*)$/gm, "<li>$1</li>")
-    .replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>")
-    .replace(/\n/g, "<br>");
+
+  let formatted = text;
+
+  // Convert H1 (# Title)
+  formatted = formatted.replace(/^# (.*)$/gm, "<h1>$1</h1>");
+
+  // Convert H2 (## Subtitle)
+  formatted = formatted.replace(/^## (.*)$/gm, "<h2>$1</h2>");
+
+  // Convert bullet points (- item)
+  formatted = formatted.replace(/^- (.*)$/gm, "<li>$1</li>");
+
+  // Wrap consecutive <li> into <ul>
+  formatted = formatted.replace(
+    /(<li>.*<\/li>)/gs,
+    "<ul>$1</ul>"
+  );
+
+  // Line breaks
+  formatted = formatted.replace(/\n/g, "<br>");
+
+  return formatted;
 }
 
 export default function CourseDetail() {
@@ -473,43 +490,7 @@ const loadAttachmentTree = async (videoId) => {
     setFileContent(res.data.content);
   };
 
-// const downloadAttachment = async (videoId) => {
-//   const token = localStorage.getItem("token"); // 🔴 MUST match login
 
-//   console.log("DOWNLOAD TOKEN:", token);
-
-//   if (!token) {
-//     alert("User not authenticated");
-//     return;
-//   }
-
-//   const res = await fetch(
-//     `/api/courses/${id}/videos/${videoId}/attachment-download/`,
-//     {
-//       method: "GET",
-//       headers: {
-//         Authorization: `Token ${token}`, // 🔴 correct for DRF
-//       },
-//     }
-//   );
-
-//   if (!res.ok) {
-//     console.error("Download failed:", res.status);
-//     return;
-//   }
-
-//   const blob = await res.blob();
-//   const url = window.URL.createObjectURL(blob);
-
-//   const a = document.createElement("a");
-//   a.href = url;
-//   a.download = `video_${videoId}_attachments.zip`;
-//   document.body.appendChild(a);
-//   a.click();
-//   a.remove();
-
-//   window.URL.revokeObjectURL(url);
-// };
 
 
 
