@@ -978,7 +978,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
       {courseCompleted && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center">
           <h3 className="text-2xl font-bold text-emerald-700 mb-3">
-            🎉 Course Completed Successfully
+            🎉 Course completed successfully. Your certificate will be issued 6 weeks after enrollment. You will be notified via email.
           </h3>
           <Link
             to="/my-certificates"
