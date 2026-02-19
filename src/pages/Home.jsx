@@ -90,6 +90,117 @@ const stacks = [
 
 const API = import.meta.env.VITE_API_BASE;
 
+const fallbackNews = [
+  {
+    id: "curated-1",
+    title: "AI Agents Are Reshaping Software Workflows in 2026",
+    image:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/ai",
+    source: "Curated",
+    publishedAt: "2026-02-18T00:00:00.000Z",
+  },
+  {
+    id: "curated-2",
+    title: "Cloud-Native Architecture Trends Every Startup Should Track",
+    image:
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/cloud",
+    source: "Curated",
+    publishedAt: "2026-02-17T00:00:00.000Z",
+  },
+  {
+    id: "curated-3",
+    title: "Generative AI in Product Design: Practical Patterns That Work",
+    image:
+      "https://images.unsplash.com/photo-1677442135968-6f26f58f96bd?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/machinelearning",
+    source: "Curated",
+    publishedAt: "2026-02-16T00:00:00.000Z",
+  },
+  {
+    id: "curated-4",
+    title: "Modern Frontend Stacks in 2026: Performance, DX, and Scale",
+    image:
+      "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/webdev",
+    source: "Curated",
+    publishedAt: "2026-02-15T00:00:00.000Z",
+  },
+  {
+    id: "curated-5",
+    title: "Open Source AI Tooling Is Moving Faster Than Enterprise Roadmaps",
+    image:
+      "https://images.unsplash.com/photo-1488229297570-58520851e868?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/opensource",
+    source: "Curated",
+    publishedAt: "2026-02-14T00:00:00.000Z",
+  },
+  {
+    id: "curated-6",
+    title: "Cybersecurity for AI Products: New Threat Models Teams Must Address",
+    image:
+      "https://images.unsplash.com/photo-1563206767-5b18f218e8de?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/security",
+    source: "Curated",
+    publishedAt: "2026-02-13T00:00:00.000Z",
+  },
+  {
+    id: "curated-7",
+    title: "Vector Databases and Retrieval Patterns for Production Apps",
+    image:
+      "https://images.unsplash.com/photo-1518186285589-2f7649de83e0?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/database",
+    source: "Curated",
+    publishedAt: "2026-02-12T00:00:00.000Z",
+  },
+  {
+    id: "curated-8",
+    title: "Designing AI Interfaces That Users Can Actually Trust",
+    image:
+      "https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=900&q=80",
+    url: "https://dev.to/t/design",
+    source: "Curated",
+    publishedAt: "2026-02-11T00:00:00.000Z",
+  },
+];
+
+const formatNewsDate = (isoDate) =>
+  new Date(isoDate).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+const shuffle = (items) => {
+  const cloned = [...items];
+  for (let i = cloned.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+  }
+  return cloned;
+};
+
+const NEWS_COUNT = 6;
+const backupNewsImages = fallbackNews.map((item) => item.image);
+
+const validateImage = (url) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    let settled = false;
+
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = url;
+    setTimeout(() => finish(false), 5000);
+  });
+
 
   function Home() {
   // ---------------- STATES ----------------
@@ -109,6 +220,12 @@ const API = import.meta.env.VITE_API_BASE;
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [newsPool, setNewsPool] = useState(fallbackNews);
+  const [newsItems, setNewsItems] = useState(fallbackNews.slice(0, NEWS_COUNT));
+  const [newsLoading, setNewsLoading] = useState(true);
+  const [newsError, setNewsError] = useState("");
+  const [newsLastUpdated, setNewsLastUpdated] = useState(new Date());
+  const [brokenNewsImages, setBrokenNewsImages] = useState([]);
 
   // ---------------- STATS ANIMATION ----------------
   useEffect(() => {
@@ -170,6 +287,132 @@ const API = import.meta.env.VITE_API_BASE;
   };
 
   useEffect(() => {
+    let isMounted = true;
+    let inFlightController = null;
+
+    const cardStyles = ["news-style-wide", "news-style-tall", "news-style-compact"];
+
+    const fetchNews = async (isInitial = false) => {
+      if (isInitial) setNewsLoading(true);
+      setNewsError("");
+
+      try {
+        inFlightController = new AbortController();
+
+        const endpoints = [
+          "https://dev.to/api/articles?tag=ai&per_page=14",
+          "https://dev.to/api/articles?tag=technology&per_page=14",
+          "https://dev.to/api/articles?tag=machinelearning&per_page=14",
+          "https://dev.to/api/articles?tag=cloud&per_page=14",
+        ];
+
+        const results = await Promise.all(
+          endpoints.map((endpoint) =>
+            fetch(endpoint, { signal: inFlightController.signal }).then((res) => {
+              if (!res.ok) throw new Error("Unable to fetch news");
+              return res.json();
+            })
+          )
+        );
+
+        const normalized = results
+          .flat()
+          .map((item) => ({
+            id: item.id,
+            title: item.title,
+            image: item.cover_image || item.social_image || "",
+            url: item.url,
+            source: "DEV Community",
+            publishedAt: item.published_at,
+            description: item.description || "",
+          }))
+          .filter((item) => item.image && item.title && item.url && item.publishedAt);
+
+        const unique = Array.from(
+          new Map(normalized.map((item) => [item.url, item])).values()
+        )
+          .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
+          .slice(0, 20);
+
+        if (isMounted && unique.length > 0) {
+          const validated = await Promise.all(
+            unique.map(async (item) => ((await validateImage(item.image)) ? item : null))
+          );
+
+          const validItems = validated.filter(Boolean);
+
+          const randomized = shuffle(
+            validItems.length > 0 ? validItems : fallbackNews
+          ).map((item, idx) => ({
+            ...item,
+            backupImage: backupNewsImages[idx % backupNewsImages.length],
+            styleClass: cardStyles[Math.floor(Math.random() * cardStyles.length)],
+          }));
+          setBrokenNewsImages([]);
+          setNewsPool(randomized);
+          setNewsLastUpdated(new Date());
+        } else if (isMounted) {
+          setNewsError("Showing curated feed");
+        }
+      } catch (err) {
+        if (isMounted && err.name !== "AbortError") {
+          const randomizedFallback = shuffle(fallbackNews)
+            .slice(0, NEWS_COUNT)
+            .map((item, idx) => ({
+            ...item,
+            backupImage: backupNewsImages[idx % backupNewsImages.length],
+            styleClass: cardStyles[Math.floor(Math.random() * cardStyles.length)],
+            }));
+          setBrokenNewsImages([]);
+          setNewsPool(randomizedFallback);
+          setNewsError("Showing curated feed");
+        }
+      } finally {
+        if (isMounted) setNewsLoading(false);
+      }
+    };
+
+    fetchNews(true);
+    const intervalId = setInterval(() => fetchNews(false), 60000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+      if (inFlightController) inFlightController.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    const nextItems = newsPool
+      .filter((item) => !brokenNewsImages.includes(item.image))
+      .slice(0, NEWS_COUNT);
+
+    if (nextItems.length >= NEWS_COUNT) {
+      setNewsItems(nextItems);
+      return;
+    }
+
+    const fallback = shuffle(fallbackNews).filter(
+      (item) =>
+        !brokenNewsImages.includes(item.image) &&
+        !nextItems.some((news) => news.url === item.url)
+    );
+
+    const normalizedFallback = fallback.map((item, idx) => ({
+      ...item,
+      backupImage: backupNewsImages[idx % backupNewsImages.length],
+    }));
+
+    setNewsItems([...nextItems, ...normalizedFallback].slice(0, NEWS_COUNT));
+  }, [newsPool, brokenNewsImages]);
+
+  const handleNewsImageError = (imageUrl) => {
+    setBrokenNewsImages((prev) =>
+      prev.includes(imageUrl) ? prev : [...prev, imageUrl]
+    );
+  };
+
+  useEffect(() => {
     const duration = 1400;
     const startTime = performance.now();
     let frameId;
@@ -226,26 +469,65 @@ const API = import.meta.env.VITE_API_BASE;
             </div>
 
             <div className="hero-visual">
-              <div className="glass-board">
-                <div className="orbit orbit-one" />
-                <div className="orbit orbit-two" />
-                <div className="core-node">
-                  <span>Realtime Delivery Engine</span>
-                </div>
-                <div className="floating floating-one">
-                  <strong>+38%</strong>
-                  <span>Deployment Speed</span>
-                </div>
-                <div className="floating floating-two">
-                  <strong>99.95%</strong>
-                  <span>Uptime Goal</span>
-                </div>
-                <div className="floating floating-three">
-                  <strong>AI-Ready</strong>
-                  <span>Data + Apps + Ops</span>
-                </div>
-                <div className="signal signal-a" />
-                <div className="signal signal-b" />
+              <div className="art-stage">
+                <section
+                  className="news-pulse"
+                  aria-label="Realtime AI and technology news"
+                >
+                  <div className="news-pulse-head">
+                    <div>
+                      <p>AI + TECH PULSE</p>
+                      <h3>Realtime Headlines</h3>
+                    </div>
+                  </div>
+
+                  {newsLoading && (
+                    <div className="news-status">Fetching latest headlines...</div>
+                  )}
+                  {newsError && !newsLoading && (
+                    <div className="news-status">{newsError}</div>
+                  )}
+                  {!newsLoading && (
+                    <div className="news-status">
+                      Updated {newsLastUpdated.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                    </div>
+                  )}
+
+                  <div className="news-grid">
+                    {newsItems.map((item, index) => (
+                      <a
+                        className={`news-card ${item.styleClass || ""}`}
+                        href={item.url}
+                        key={item.id}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ animationDelay: `${index * 0.08}s` }}
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          loading="lazy"
+                          onError={(e) => {
+                            if (item.backupImage && e.currentTarget.src !== item.backupImage) {
+                              e.currentTarget.src = item.backupImage;
+                              return;
+                            }
+                            handleNewsImageError(item.image);
+                          }}
+                        />
+                        <div className="news-card-copy">
+                          <span>{item.source}</span>
+                          <h4>{item.title}</h4>
+                          {item.description && (
+                            <small>{item.description}</small>
+                          )}
+                          <p>{formatNewsDate(item.publishedAt)}</p>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+
+                </section>
               </div>
             </div>
           </div>
@@ -448,7 +730,6 @@ const API = import.meta.env.VITE_API_BASE;
 
 
 
-
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div className="footer-col">
@@ -532,7 +813,7 @@ const API = import.meta.env.VITE_API_BASE;
           </div>
         </div>
         <div className="site-footer-bottom">
-          © 2026 Nexston Corporations Pvt Ltd. All rights reserved.
+          Â© 2026 Nexston Corporations Pvt Ltd. All rights reserved.
         </div>
       </footer>
 
