@@ -58,7 +58,7 @@ function Login() {
           <h2 className="text-4xl font-bold mb-4">Welcome Back</h2>
           <p className="text-lg text-indigo-100 leading-relaxed">
             Access your dashboard, manage projects, explore internships,
-            and continue learning with Bekola.
+            and continue learning with Nexston.
           </p>
 
           <div className="mt-8 space-y-3 text-indigo-100">
