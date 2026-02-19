@@ -5,6 +5,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import AIChatWidget from "../components/AIChatWidget";
 
 
+import { Link } from "react-router-dom";
 
 const offerings = [
   {
@@ -490,9 +491,11 @@ const API = import.meta.env.VITE_API_BASE;
               All certificates issued by Nexston can be verified through our
               official certificate verification portal.
             </p>
-            <button type="button" className="verify-btn">
-              Verify Certificate
-            </button>
+            <Link to="/verify-certificate">
+  <button type="button" className="verify-btn">
+    Verify Certificate
+  </button>
+</Link>
           </div>
         </div>
         <div className="site-footer-bottom">

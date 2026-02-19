@@ -23,13 +23,15 @@ function CoordinatorPayoutDashboard() {
 
   const fetchDashboard = async () => {
     try {
-      const token = localStorage.getItem("auth_token");
+      const access = sessionStorage.getItem("access");
 
-      const res = await fetch(`${API}/coordinator/payout-dashboard/`, {
-        headers: {
-          Authorization: `Token ${token}`,
-        },
-      });
+const res = await fetch(`${API}/coordinator/payout-dashboard/`, {
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${access}`,
+  },
+});
+
 
       const result = await res.json();
 

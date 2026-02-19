@@ -12,7 +12,7 @@ function CoordinatorLogin() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  // const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +25,7 @@ const handleLogin = async (e) => {
   setLoading(true);
 
   try {
-    await coordinatorLogin(email, phone, password);
+    await coordinatorLogin(email, password);
     navigate("/coordinator");
   } catch (err) {
     setError(
@@ -67,13 +67,13 @@ const handleLogin = async (e) => {
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
-          <input
+          {/* <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Phone Number"
             required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-          />
+          /> */}
 
           <div className="relative">
   <input

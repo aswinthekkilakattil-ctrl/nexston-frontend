@@ -26,11 +26,15 @@ function CoordinatorHome() {
   // ================= FETCH CONTACTS =================
   const fetchContacts = async () => {
     try {
-      const token = localStorage.getItem("auth_token");
+const access = sessionStorage.getItem("access");
 
-      const res = await fetch(`${API}/coordinator/contacts/`, {
-        headers: { Authorization: `Token ${token}` },
-      });
+const res = await fetch(`${API}/coordinator/contacts/`, {
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${access}`,
+  },
+});
+
 
       const data = await res.json();
       setRows(data);
@@ -58,16 +62,17 @@ function CoordinatorHome() {
     }
 
     try {
-      const token = localStorage.getItem("auth_token");
+const access = sessionStorage.getItem("access");
 
-      const res = await fetch(`${API}/coordinator/contacts/add/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Token ${token}`,
-        },
-        body: JSON.stringify(form),
-      });
+const res = await fetch(`${API}/coordinator/contacts/add/`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${access}`,
+  },
+  body: JSON.stringify(form),
+});
+
 
       const data = await res.json();
 

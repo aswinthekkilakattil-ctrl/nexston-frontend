@@ -5,7 +5,7 @@ const API = import.meta.env.VITE_API_BASE;
 
 function CoordinatorProfile() {
   const [profile, setProfile] = useState(null);
-  const token = localStorage.getItem("auth_token");
+  // const token = sessionStorage.getItem("auth_token");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -17,10 +17,12 @@ function CoordinatorProfile() {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("coord_user");
-    navigate("/coordinator/login");
-  };
+  sessionStorage.removeItem("access");
+  sessionStorage.removeItem("refresh");
+
+  navigate("/coordinator/login");
+};
+
 
   if (!profile) {
     return (

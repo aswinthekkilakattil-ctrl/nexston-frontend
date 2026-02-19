@@ -22,32 +22,34 @@ export function AuthProvider({ children }) {
   // RESTORE SESSION ON APP LOAD
   // ===============================
   useEffect(() => {
-    const storedToken = localStorage.getItem("auth_token");
+  const storedAccess = sessionStorage.getItem("access");
 
-    if (!storedToken) {
+  if (!storedAccess) {
+    setLoading(false);
+    return;
+  }
+
+  setToken(storedAccess);
+  api.defaults.headers.common["Authorization"] =
+    `Bearer ${storedAccess}`;
+
+  api
+    .get("/auth/me/")
+    .then((res) => {
+      setUser(res.data);
+    })
+    .catch(() => {
+      sessionStorage.removeItem("access");
+      sessionStorage.removeItem("refresh");
+      delete api.defaults.headers.common["Authorization"];
+      setUser(null);
+      setToken(null);
+    })
+    .finally(() => {
       setLoading(false);
-      return;
-    }
+    });
+}, []);
 
-    setToken(storedToken);
-    api.defaults.headers.common["Authorization"] = `Token ${storedToken}`;
-
-    api
-      .get("/auth/me/") // ✅ Correct path
-      .then((res) => {
-        // must return { id, email, role }
-        setUser(res.data);
-      })
-      .catch(() => {
-        localStorage.removeItem("auth_token");
-        delete api.defaults.headers.common["Authorization"];
-        setUser(null);
-        setToken(null);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
 
   // ===============================
   // LOGIN
@@ -55,58 +57,75 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     const res = await api.post("/auth/login/", { email, password });
 
-    const { token, user } = res.data;
+    const { access, refresh, user } = res.data;
 
-    localStorage.setItem("auth_token", token);
-    api.defaults.headers.common["Authorization"] = `Token ${token}`;
+sessionStorage.setItem("access", access);
+sessionStorage.setItem("refresh", refresh);
 
-    setToken(token);
-    setUser(user);
+api.defaults.headers.common["Authorization"] = `Bearer ${access}`;
 
-    return user;
+setToken(access);
+setUser(user);
+
+return user;
+
   };
 
   // ===============================
   // SIGNUP
   // ===============================
-  const signup = async (email, full_name, gender, password, password2) => {
-    const res = await api.post("/auth/signup/", {
-      email,
-      full_name,
-      gender,
-      password,
-      password2,
-    });
+  const signup = async (
+  email,
+  full_name,
+  gender,
+  phone,
+  college_name,
+  batch,
+  password,
+  password2
+) => {
+  const res = await api.post("/auth/signup/", {
+    email,
+    full_name,
+    gender,
+    phone,
+    college_name,
+    batch,
+    password,
+    password2,
+  });
 
-    return res.data;
-  };
+  return res.data;
+};
+
 
   // ===============================
   // LOGOUT
   // ===============================
   const logout = () => {
-    localStorage.removeItem("auth_token");
+sessionStorage.removeItem("access");
+sessionStorage.removeItem("refresh");
     delete api.defaults.headers.common["Authorization"];
     setUser(null);
     setToken(null);
   };
 
-  const coordinatorLogin = async (email, phone, password) => {
+  const coordinatorLogin = async (email,password) => {
   const res = await api.post("/coordinator/login/", {
     email,
-    phone,
     password,
   });
 
-  const { token, user } = res.data;
+const { access, refresh, user } = res.data;
 
-  localStorage.setItem("auth_token", token);
-  api.defaults.headers.common["Authorization"] = `Token ${token}`;
+sessionStorage.setItem("access", access);
+sessionStorage.setItem("refresh", refresh);
 
-  setToken(token);
-  setUser(user);
+api.defaults.headers.common["Authorization"] = `Bearer ${access}`;
 
-  return user;
+setToken(access);
+setUser(user);
+
 };
 
 

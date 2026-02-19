@@ -15,14 +15,15 @@ function CoordinatorPayoutRequest() {
     setMessage("");
 
     try {
-      const token = localStorage.getItem("auth_token");
+      const access = sessionStorage.getItem("access");
 
-      const res = await fetch(`${API}/coordinator/request-payout/`, {
-        method: "POST",
-        headers: {
-          Authorization: `Token ${token}`,
-        },
-      });
+const res = await fetch(`${API}/coordinator/request-payout/`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${access}`,
+  },
+});
 
       const data = await res.json();
 

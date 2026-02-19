@@ -22,7 +22,7 @@ export default function AdminVideoUploadPage() {
 
       if (user.role !== "admin") return alert("Access denied");
 
-      localStorage.setItem("token", token);
+      sessionStorage.setItem("token", token);
 
       const c = await axios.get(`${API}/admin-courses/`, {
         headers: { Authorization: `Token ${token}` },
@@ -41,7 +41,7 @@ export default function AdminVideoUploadPage() {
   const handleUpload = async (e) => {
   e.preventDefault();
 
-  const token = localStorage.getItem("token"); // 🔴 FIX
+  const token = sessionStorage.getItem("token"); // 🔴 FIX
   if (!token) {
     setStatus("❌ Not authenticated");
     return;

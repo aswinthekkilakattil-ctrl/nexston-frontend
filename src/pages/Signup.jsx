@@ -8,12 +8,18 @@ import Swal from "sweetalert2";
 
 function Signup() {
   const [formData, setFormData] = useState({
-    email: "",
-    full_name: "",
-    gender: "",
-    password: "",
-    password2: "",
-  });
+  email: "",
+  full_name: "",
+  gender: "",
+  phone: "",
+  college_name: "",
+  // course_name: "",
+  // github_url: "",
+  batch: "",
+  password: "",
+  password2: "",
+});
+
 
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -95,12 +101,16 @@ function Signup() {
 
   try {
     await signup(
-      formData.email,
-      formData.full_name,
-      formData.gender,
-      formData.password,
-      formData.password2
-    );
+  formData.email,
+  formData.full_name,
+  formData.gender,
+  formData.phone,
+  formData.college_name,
+  formData.batch,
+  formData.password,
+  formData.password2
+);
+
 
     await Swal.fire({
       icon: "success",
@@ -261,6 +271,55 @@ function Signup() {
                 />
               </div>
             </div>
+
+            <div>
+  <label className="text-sm font-medium">Phone</label>
+  <input
+    type="text"
+    name="phone"
+    placeholder="phone"
+    disabled={!otpVerified}
+    value={formData.phone}
+    onChange={handleChange}
+    required
+    className="w-full border rounded-lg p-2 mt-1"
+  />
+</div>
+
+<div>
+  <label className="text-sm font-medium">College Name</label>
+  <input
+    type="text"
+    name="college_name"
+    placeholder="college_name"
+    disabled={!otpVerified}
+    value={formData.college_name}
+    onChange={handleChange}
+    required
+    className="w-full border rounded-lg p-2 mt-1"
+  />
+</div>
+
+<div>
+  <label className="text-sm font-medium">Batch Passout</label>
+  <select
+    name="batch"
+    disabled={!otpVerified}
+    value={formData.batch}
+    onChange={handleChange}
+    required
+    className="w-full border rounded-lg p-2 mt-1"
+  >
+    <option value="">Select Batch</option>
+    <option value="2024">2024</option>
+    <option value="2025">2025</option>
+    <option value="2026">2026</option>
+    <option value="2027">2027</option>
+    <option value="2028">2028</option>
+    <option value="2029">2029</option>
+  </select>
+</div>
+
 
             {/* GENDER */}
 <div>
