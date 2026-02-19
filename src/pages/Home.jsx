@@ -3,6 +3,8 @@ import "./Home.css";   // 👈 THIS links the CSS
 import { useEffect, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import AIChatWidget from "../components/AIChatWidget";
+import { FaInstagram, FaFacebookF, FaLinkedinIn } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 
 import { Link } from "react-router-dom";
@@ -473,20 +475,48 @@ const API = import.meta.env.VITE_API_BASE;
 
           <div className="footer-col">
             <h3>Connect With Us</h3>
-            <div className="social-links">
-              <a href="https://www.instagram.com/nexston.corps/" aria-label="Instagram">
-                IG
-              </a>
-              <a href="#" aria-label="Facebook">
-                Fb
-              </a>
-              <a href="#" aria-label="X">
-                X
-              </a>
-              <a href="#" aria-label="LinkedIn">
-                in
-              </a>
-            </div>
+            <div className="social-links flex gap-4 text-xl">
+  <a
+    href="https://www.instagram.com/nexston.corps/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Instagram"
+    className="hover:text-pink-500 transition"
+  >
+    <FaInstagram />
+  </a>
+
+  <a
+    href="https://www.facebook.com/nexston.corps/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Facebook"
+    className="hover:text-blue-600 transition"
+  >
+    <FaFacebookF />
+  </a>
+
+  <a
+    href="https://x.com/Nexston_corps"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="X"
+    className="hover:text-black transition"
+  >
+    <FaXTwitter />
+  </a>
+
+  <a
+    href="https://www.linkedin.com/company/nexston-corporations-pvt-ltd/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="LinkedIn"
+    className="hover:text-blue-700 transition"
+  >
+    <FaLinkedinIn />
+  </a>
+</div>
+
             <p>
               All certificates issued by Nexston can be verified through our
               official certificate verification portal.

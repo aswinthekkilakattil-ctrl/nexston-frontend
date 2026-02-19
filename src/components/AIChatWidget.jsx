@@ -8,6 +8,8 @@ export default function AIChatWidget() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+
 
   const messagesEndRef = useRef(null);
 
@@ -16,21 +18,28 @@ export default function AIChatWidget() {
   }, [messages, loading]);
 
   const sendMessage = async () => {
-  if (!input.trim()) return;
+  if (!input.trim() || isTyping) return;
 
   const userText = input;
-  setMessages((prev) => [...prev, { role: "user", text: userText }]);
+
+  // Add user message
+  setMessages((prev) => [
+    ...prev,
+    { role: "user", text: userText },
+  ]);
+
   setInput("");
-  setLoading(true);
+
+  // 🔥 Show typing indicator
+  setIsTyping(true);
 
   try {
     const headers = {
       "Content-Type": "application/json",
     };
 
-    // Send token ONLY if logged in
     if (token) {
-      headers.Authorization = `Token ${token}`;
+      headers.Authorization = `Bearer ${token}`;
     }
 
     const res = await fetch("/api/chat/", {
@@ -41,33 +50,19 @@ export default function AIChatWidget() {
 
     const data = await res.json();
 
-    // 🚫 Guest limit reached
-    if (res.status === 403) {
+    // Small natural delay (feels real)
+    setTimeout(() => {
+      setIsTyping(false);
+
       setMessages((prev) => [
         ...prev,
         { role: "ai", text: data.answer },
       ]);
-      return;
-    }
-
-    // Normal AI reply
-    setMessages((prev) => [
-      ...prev,
-      { role: "ai", text: data.answer },
-    ]);
-
-    // // Optional: show remaining guest messages
-    // if (data.remaining !== undefined) {
-    //   setMessages((prev) => [
-    //     ...prev,
-    //     {
-    //       role: "ai",
-    //       text: `Free messages left: ${data.remaining}`,
-    //     },
-    //   ]);
-    // }
+    }, 800);
 
   } catch (err) {
+    setIsTyping(false);
+
     setMessages((prev) => [
       ...prev,
       {
@@ -75,10 +70,41 @@ export default function AIChatWidget() {
         text: "AI is temporarily unavailable. Please try again.",
       },
     ]);
-  } finally {
-    setLoading(false);
   }
 };
+
+
+useEffect(() => {
+  if (!open) return;
+  if (messages.length > 0) return;
+
+  const fullText =
+    "Hi 👋 I'm Nexston AI. How are you? What can I help you with at Nexston Corporations today?";
+
+  setIsTyping(true);
+
+  let index = 0;
+
+  const interval = setInterval(() => {
+    setMessages((prev) => {
+      const existing = prev[0]?.text || "";
+      const nextChar = fullText[index];
+
+      return [{ role: "ai", text: existing + nextChar }];
+    });
+
+    index++;
+
+    if (index >= fullText.length) {
+      clearInterval(interval);
+      setIsTyping(false);
+    }
+  }, 25);
+
+  return () => clearInterval(interval);
+}, [open]);
+
+
 
   return (
   <div className="relative flex flex-col items-end">
@@ -135,11 +161,15 @@ export default function AIChatWidget() {
             </div>
           ))}
 
-          {loading && (
-            <div className="text-gray-400 text-xs animate-pulse">
-              Nexston AI is typing...
-            </div>
-          )}
+          {isTyping && (
+  <div className="flex items-center gap-1 text-gray-400 text-xs">
+    <span>Nexston AI is typing</span>
+    <span className="animate-bounce">.</span>
+    <span className="animate-bounce delay-100">.</span>
+    <span className="animate-bounce delay-200">.</span>
+  </div>
+)}
+
 
           <div ref={messagesEndRef} />
         </div>
