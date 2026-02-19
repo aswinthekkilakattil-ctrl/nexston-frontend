@@ -110,24 +110,27 @@ useEffect(() => {
 <div className="flex flex-col items-end">
 
     {/* AI Button */}
-    <button
-      onClick={() => setOpen(!open)}
-      className="
-        bg-gradient-to-r from-indigo-600 to-purple-600
-        text-white p-4 rounded-full
-        shadow-2xl hover:scale-105
-        transition-all duration-300
-      "
-      aria-label="AI Chat"
-    >
-      {open ? <FiX size={22} /> : <FiMessageSquare size={22} />}
-    </button>
+    {!open && (
+  <button
+    onClick={() => setOpen(true)}
+    className="
+      bg-gradient-to-r from-indigo-600 to-purple-600
+      text-white p-4 rounded-full
+      shadow-2xl hover:scale-105
+      transition-all duration-300
+    "
+    aria-label="AI Chat"
+  >
+    <FiMessageSquare size={22} />
+  </button>
+)}
+
 
     {/* Chat Window */}
     {open && (
       <div className="
-  absolute bottom-20 right-0
-  w-[90vw] h-[80vh]
+  mb-4
+  w-[90vw] h-[70vh]
   sm:w-[360px] sm:h-[500px]
   max-w-[360px]
   bg-white/95 backdrop-blur-lg
@@ -136,6 +139,8 @@ useEffect(() => {
   flex flex-col
   overflow-hidden
 ">
+
+
 
 
 

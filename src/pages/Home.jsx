@@ -422,10 +422,12 @@ const API = import.meta.env.VITE_API_BASE;
           </a>
         </div>
       </section>
-            <div className="fixed bottom-6 right-6 flex flex-col items-end gap-4 z-50">
+            <div className="fixed bottom-6 right-4 sm:right-6 flex flex-col items-end gap-4 z-50">
 
+  {/* AI Chat */}
   <AIChatWidget />
 
+  {/* WhatsApp */}
   <a
     href="https://wa.me/918301981869?text=Hi%20%0AI%20am%20interested%20in%20your%20IT%20services.%0ACould%20you%20please%20share%20more%20details%20about%20your%20company%20and%20offerings?"
     target="_blank"
@@ -442,6 +444,7 @@ const API = import.meta.env.VITE_API_BASE;
   </a>
 
 </div>
+
 
 
 
