@@ -63,6 +63,7 @@ const handleLogin = async (e) => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email Address"
+            required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
@@ -70,6 +71,7 @@ const handleLogin = async (e) => {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Phone Number"
+            required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
@@ -79,6 +81,7 @@ const handleLogin = async (e) => {
     value={password}
     onChange={(e) => setPassword(e.target.value)}
     placeholder="Password"
+    required
     className="w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
   />
 

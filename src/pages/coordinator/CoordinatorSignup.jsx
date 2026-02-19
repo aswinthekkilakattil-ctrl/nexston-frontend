@@ -114,6 +114,7 @@ const handleClearPhoto = () => {
             name="full_name"
             placeholder="Full Name"
             onChange={handleChange}
+            required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
@@ -121,6 +122,7 @@ const handleClearPhoto = () => {
             name="email"
             placeholder="Email Address"
             onChange={handleChange}
+            required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
@@ -133,12 +135,14 @@ const handleClearPhoto = () => {
       name="password"
       placeholder="Password"
       onChange={handleChange}
+      required
       className="w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
     />
 
     <button
       type="button"
       onClick={() => setShowPassword(!showPassword)}
+      required
       className="absolute inset-y-0 right-3 flex items-center text-gray-500"
     >
       {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
@@ -152,6 +156,7 @@ const handleClearPhoto = () => {
       name="confirm_password"
       placeholder="Confirm Password"
       onChange={handleChange}
+      required
       className="w-full px-4 py-3 pr-12 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
     />
 
@@ -171,6 +176,7 @@ const handleClearPhoto = () => {
             name="phone"
             placeholder="Phone Number"
             onChange={handleChange}
+            required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
@@ -178,14 +184,16 @@ const handleClearPhoto = () => {
             name="college_name"
             placeholder="College Name"
             onChange={handleChange}
+            required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
 
           <textarea
             name="address"
-            placeholder="Permanent Address"
+            placeholder="Coordinator Address"
             rows="3"
             onChange={handleChange}
+            required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
           />
 
@@ -199,6 +207,7 @@ const handleClearPhoto = () => {
     name="photo"
     ref={fileInputRef}
     onChange={handleChange}
+    required
     className="w-full text-sm"
   />
 
