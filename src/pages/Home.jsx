@@ -720,7 +720,7 @@ const validateImage = (url) =>
             Hands-on projects, mentorship and placement guidance - join the
             next cohort.
           </p>
-          <a href="/dashboard" className="btn internship-btn">
+          <a href="/internship" className="btn internship-btn">
             Apply Now <span aria-hidden="true">-&gt;</span>
           </a>
         </div>

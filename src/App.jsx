@@ -79,7 +79,7 @@ function App() {
             <Route path="/auth/login" element={<Login  />} />
 
             {/* Dashboard */}
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/internship" element={<Dashboard />} />
 
 
 

@@ -93,7 +93,7 @@ function Navbar() {
                     </Link>
 
                     <Link
-                      to="/dashboard"
+                      to="/internship"
                       onClick={() => setCareersOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100"
                     >
@@ -147,7 +147,7 @@ function Navbar() {
                     </Link>
 
                     <Link
-                      to="/dashboard"
+                      to="/internship"
                       onClick={() => setCareersOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100"
                     >
@@ -289,7 +289,7 @@ function Navbar() {
               {careersOpen && (
                 <div className="bg-gray-50">
                   <MobileLink to="/jobs">Available Jobs</MobileLink>
-                  <MobileLink to="/dashboard">Internships</MobileLink>
+                  <MobileLink to="/internship">Internships</MobileLink>
                 </div>
               )}
             </div>
@@ -336,7 +336,7 @@ function Navbar() {
               {careersOpen && (
                 <div className="bg-gray-50">
                   <MobileLink to="/jobs">Available Jobs</MobileLink>
-                  <MobileLink to="/dashboard">Internships</MobileLink>
+                  <MobileLink to="/internship">Internships</MobileLink>
                 </div>
               )}
             </div>

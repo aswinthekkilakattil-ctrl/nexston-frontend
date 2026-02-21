@@ -29,7 +29,7 @@ function Login() {
 
     try {
       await login(formData.email, formData.password);
-      navigate("/dashboard");
+      navigate("/internship");
     } catch (err) {
       // Axios-safe error handling
       const message =
