@@ -5,10 +5,15 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 const API = import.meta.env.VITE_API_BASE;
 
 function CoordinatorSignup() {
+  const [photoError, setPhotoError] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
 const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
+const [otp, setOtp] = useState("");
+const [otpSent, setOtpSent] = useState(false);
+const [otpVerified, setOtpVerified] = useState(false);
+const [otpLoading, setOtpLoading] = useState(false);
+const [otpError, setOtpError] = useState("");
 
   const [photoPreview, setPhotoPreview] = useState(null);
 const fileInputRef = useRef(null);
@@ -28,18 +33,42 @@ const fileInputRef = useRef(null);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
-    const { name, value, files } = e.target;
-    setForm({ ...form, [name]: files ? files[0] : value });
-
-
+  const { name, value, files } = e.target;
 
   if (name === "photo" && files && files[0]) {
-    setPhotoPreview(URL.createObjectURL(files[0]));
+    const file = files[0];
+
+    // Allowed types
+    const allowedTypes = ["image/jpeg", "image/png"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setPhotoError("Only JPEG and PNG images are allowed");
+      setPhotoPreview(null);
+      setForm(prev => ({ ...prev, photo: null }));
+      return;
+    }
+
+    // Optional: Size check (2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      setPhotoError("Image must be under 2MB");
+      setPhotoPreview(null);
+      setForm(prev => ({ ...prev, photo: null }));
+      return;
+    }
+
+    // If valid
+    setPhotoError("");
+    setPhotoPreview(URL.createObjectURL(file));
+    setForm(prev => ({ ...prev, photo: file }));
+    return;
   }
-  };
+
+  setForm({ ...form, [name]: files ? files[0] : value });
+};
 
 const handleClearPhoto = () => {
   setPhotoPreview(null);
+  setPhotoError("");
 
   setForm(prev => ({
     ...prev,
@@ -51,11 +80,82 @@ const handleClearPhoto = () => {
   }
 };
 
+const handleSendOTP = async () => {
+  if (!form.email) {
+    setOtpError("Enter email first");
+    return;
+  }
+
+  setOtpLoading(true);
+  setOtpError("");
+
+  try {
+    const res = await fetch(`${API}/auth/send-otp/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: form.email }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      setOtpError(data.error || "Failed to send OTP");
+      return;
+    }
+
+    setOtpSent(true);
+  } catch {
+    setOtpError("Server error");
+  } finally {
+    setOtpLoading(false);
+  }
+};
+
+
+const handleVerifyOTP = async () => {
+  if (!otp) {
+    setOtpError("Enter OTP");
+    return;
+  }
+
+  setOtpLoading(true);
+  setOtpError("");
+
+  try {
+    const res = await fetch(`${API}/auth/verify-otp/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: form.email,
+        otp: otp,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      setOtpError(data.error || "Invalid OTP");
+      return;
+    }
+
+    setOtpVerified(true);
+    setOtpError("");
+  } catch {
+    setOtpError("Server error");
+  } finally {
+    setOtpLoading(false);
+  }
+};
+
 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!otpVerified) {
+  setError("Please verify your email before creating account");
+  return;
+}
 
     if (form.password !== form.confirm_password) {
       setError("Passwords do not match");
@@ -93,6 +193,7 @@ const handleClearPhoto = () => {
         className="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-8 space-y-5"
       >
         {/* Header */}
+        
         <div className="text-center space-y-1">
           <h2 className="text-3xl font-bold text-gray-900">
             Coordinator Signup
@@ -101,6 +202,10 @@ const handleClearPhoto = () => {
             Create your coordinator account
           </p>
         </div>
+        <div className="bg-blue-50 border border-blue-200 text-blue-700 text-sm p-3 rounded-lg">
+  <strong>Step 1:</strong> Verify your email address.<br />
+  <strong>Step 2:</strong> After verification, complete the registration form.
+</div>
 
         {error && (
           <div className="bg-red-50 text-red-600 text-sm px-4 py-2 rounded-md">
@@ -125,6 +230,56 @@ const handleClearPhoto = () => {
             required
             className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           />
+          <div className="space-y-2">
+
+  {/* Send OTP Button */}
+  {!otpSent && (
+    <button
+      type="button"
+      onClick={handleSendOTP}
+      disabled={otpLoading}
+      className="text-sm bg-indigo-600 text-white px-3 py-1 rounded"
+    >
+      {otpLoading ? "Sending..." : "Send OTP"}
+    </button>
+  )}
+
+  {/* OTP Input */}
+  {otpSent && !otpVerified && (
+    <div className="flex gap-2">
+      <input
+        type="text"
+        placeholder="Enter OTP"
+        value={otp}
+        onChange={(e) => setOtp(e.target.value)}
+        className="flex-1 px-3 py-2 border rounded-lg"
+      />
+
+      <button
+        type="button"
+        onClick={handleVerifyOTP}
+        disabled={otpLoading}
+        className="bg-green-600 text-white px-3 py-2 rounded"
+      >
+        Verify
+      </button>
+    </div>
+  )}
+
+  {/* Success Message */}
+  {otpVerified && (
+    <p className="text-green-600 text-sm">
+      Email verified ✓
+    </p>
+  )}
+
+  {/* OTP Error */}
+  {otpError && (
+    <p className="text-red-600 text-sm">
+      {otpError}
+    </p>
+  )}
+</div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 
@@ -203,13 +358,20 @@ const handleClearPhoto = () => {
   </label>
 
   <input
-    type="file"
-    name="photo"
-    ref={fileInputRef}
-    onChange={handleChange}
-    required
-    className="w-full text-sm"
-  />
+  type="file"
+  name="photo"
+  ref={fileInputRef}
+  onChange={handleChange}
+  accept="image/jpeg, image/png"
+  required
+  className="w-full text-sm"
+/>
+
+{photoError && (
+  <p className="text-red-600 text-sm mt-1">
+    {photoError}
+  </p>
+)}
 
   {/* Preview */}
   {photoPreview && (
@@ -234,11 +396,11 @@ const handleClearPhoto = () => {
 
         {/* Button */}
         <button
-          disabled={loading}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-semibold transition disabled:opacity-40"
-        >
-          {loading ? "Creating Account..." : "Create Account"}
-        </button>
+  disabled={loading || !otpVerified}
+  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-semibold transition disabled:opacity-40"
+>
+  {loading ? "Creating Account..." : "Create Account"}
+</button>
 
         {/* Footer */}
         <p className="text-center text-sm text-gray-600">
