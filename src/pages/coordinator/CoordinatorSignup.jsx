@@ -187,11 +187,10 @@ const handleVerifyOTP = async () => {
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+<section className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-6">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-8 space-y-5"
-      >
+className="w-full max-w-lg md:max-w-2xl bg-white rounded-2xl shadow-xl p-6 sm:p-8 space-y-6"      >
         {/* Header */}
         
         <div className="text-center space-y-1">
@@ -246,8 +245,8 @@ const handleVerifyOTP = async () => {
 
   {/* OTP Input */}
   {otpSent && !otpVerified && (
-    <div className="flex gap-2">
-      <input
+<div className="flex flex-col sm:flex-row gap-2">
+        <input
         type="text"
         placeholder="Enter OTP"
         value={otp}
@@ -381,6 +380,12 @@ const handleVerifyOTP = async () => {
         alt="Preview"
         className="w-32 h-32 object-cover rounded-lg border"
       />
+      {/* Submit Error */}
+{error && (
+  <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-2 rounded-md text-center">
+    {error}
+  </div>
+)}
 
       <button
         type="button"
@@ -396,7 +401,11 @@ const handleVerifyOTP = async () => {
 
         {/* Button */}
         <button
-  disabled={loading || !otpVerified}
+  disabled={
+  loading ||
+  !otpVerified ||
+  form.password !== form.confirm_password
+}
   className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-semibold transition disabled:opacity-40"
 >
   {loading ? "Creating Account..." : "Create Account"}
