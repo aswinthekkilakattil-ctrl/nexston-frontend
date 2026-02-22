@@ -150,42 +150,46 @@ const handleVerifyOTP = async () => {
 
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (!otpVerified) {
-  setError("Please verify your email before creating account");
-  return;
-}
+  e.preventDefault();
+  setError("");
 
-    if (form.password !== form.confirm_password) {
-      setError("Passwords do not match");
+  // OTP not verified
+  if (!otpVerified) {
+    setError("Please generate OTP and verify your email.");
+    return;
+  }
+
+  // Password mismatch
+  if (form.password !== form.confirm_password) {
+    setError("Passwords must be the same.");
+    return;
+  }
+
+  setLoading(true);
+
+  const fd = new FormData();
+  Object.keys(form).forEach(key => fd.append(key, form[key]));
+
+  try {
+    const res = await fetch(`${API}/coordinator/signup/`, {
+      method: "POST",
+      body: fd,
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      setError(data.error || "Registration failed.");
       return;
     }
 
-    setLoading(true);
-    const fd = new FormData();
-    Object.keys(form).forEach(key => fd.append(key, form[key]));
-
-    try {
-      const res = await fetch(`${API}/coordinator/signup/`, {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || "Registration failed");
-        return;
-      }
-
-      navigate("/coordinator/login");
-    } catch {
-      setError("Server error. Try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+    navigate("/coordinator/login");
+  } catch {
+    setError("Server error. Try again.");
+  } finally {
+    setLoading(false);
+  }
+};
   return (
 <section className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-6">
       <form
@@ -380,12 +384,7 @@ className="w-full max-w-lg md:max-w-2xl bg-white rounded-2xl shadow-xl p-6 sm:p-
         alt="Preview"
         className="w-32 h-32 object-cover rounded-lg border"
       />
-      {/* Submit Error */}
-{error && (
-  <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-2 rounded-md text-center">
-    {error}
-  </div>
-)}
+      
 
       <button
         type="button"
@@ -399,13 +398,16 @@ className="w-full max-w-lg md:max-w-2xl bg-white rounded-2xl shadow-xl p-6 sm:p-
 </div>  
         </div>
 
+        {/* Submit Error */}
+{error && (
+  <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-2 rounded-md text-center">
+    {error}
+  </div>
+)}
+
         {/* Button */}
         <button
-  disabled={
-  loading ||
-  !otpVerified ||
-  form.password !== form.confirm_password
-}
+  disabled={loading}
   className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-semibold transition disabled:opacity-40"
 >
   {loading ? "Creating Account..." : "Create Account"}
