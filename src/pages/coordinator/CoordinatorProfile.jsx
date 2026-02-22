@@ -2,19 +2,31 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const API = import.meta.env.VITE_API_BASE;
+const token = sessionStorage.getItem("access");
 
 function CoordinatorProfile() {
   const [profile, setProfile] = useState(null);
   // const token = sessionStorage.getItem("auth_token");
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetch(`${API}/coordinator/profile/`, {
-      headers: { Authorization: `Token ${token}` },
+ useEffect(() => {
+  const token = sessionStorage.getItem("access");
+
+  fetch(`${API}/coordinator/profile/`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(res => {
+      if (!res.ok) throw new Error("Unauthorized");
+      return res.json();
     })
-      .then(res => res.json())
-      .then(data => setProfile(data));
-  }, []);
+    .then(data => setProfile(data))
+    .catch(err => {
+      console.error(err);
+      navigate("/coordinator/login");
+    });
+}, []);
 
   const handleLogout = () => {
   sessionStorage.removeItem("access");

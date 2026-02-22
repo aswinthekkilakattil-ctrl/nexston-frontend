@@ -205,6 +205,7 @@ const validateImage = (url) =>
 
   function Home() {
     const [newsLimit, setNewsLimit] = useState(6);
+    const [chatOpen, setChatOpen] = useState(false);
 
   // ---------------- STATES ----------------
   const [counts, setCounts] = useState({
@@ -727,8 +728,25 @@ const validateImage = (url) =>
       </section>
             <div className="fixed bottom-6 right-4 sm:right-6 flex flex-col items-end gap-4 z-50">
 
-  {/* AI Chat */}
-  <AIChatWidget />
+{/* AI Chat Wrapper */}
+<div className="flex flex-col items-end gap-2">
+
+  {!chatOpen && (
+    <div className="
+      bg-white
+      text-gray-800
+      text-xs sm:text-sm
+      px-4 py-2
+      rounded-full
+      shadow-lg
+      animate-bounce
+    ">
+      Hi 👋 Ask me anything
+    </div>
+  )}
+
+  <AIChatWidget open={chatOpen} setOpen={setChatOpen} />
+</div>
 
   {/* WhatsApp */}
   <a

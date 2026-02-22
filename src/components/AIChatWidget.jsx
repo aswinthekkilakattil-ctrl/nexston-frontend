@@ -2,9 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { FiMessageSquare, FiX } from "react-icons/fi";
 import { useAuth } from "../contexts/AuthContext";
 
-export default function AIChatWidget() {
-  const { token } = useAuth();
-  const [open, setOpen] = useState(false);
+export default function AIChatWidget({ open, setOpen }) {  const { token } = useAuth();
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -48,17 +46,20 @@ export default function AIChatWidget() {
       body: JSON.stringify({ question: userText }),
     });
 
-    const data = await res.json();
+const data = await res.json();
+const answer =
+  typeof data.answer === "string" && data.answer.trim() !== ""
+    ? data.answer
+    : "Sorry, I couldn't generate a response.";
 
-    // Small natural delay (feels real)
-    setTimeout(() => {
-      setIsTyping(false);
+setTimeout(() => {
+  setIsTyping(false);
 
-      setMessages((prev) => [
-        ...prev,
-        { role: "ai", text: data.answer },
-      ]);
-    }, 800);
+  setMessages((prev) => [
+    ...prev,
+    { role: "ai", text: answer },
+  ]);
+}, 800);
 
   } catch (err) {
     setIsTyping(false);
@@ -85,25 +86,30 @@ useEffect(() => {
 
   let index = 0;
 
+  // Insert empty message first
+  setMessages([{ role: "ai", text: "" }]);
+
   const interval = setInterval(() => {
-    setMessages((prev) => {
-      const existing = prev[0]?.text || "";
-      const nextChar = fullText[index];
-
-      return [{ role: "ai", text: existing + nextChar }];
-    });
-
-    index++;
-
     if (index >= fullText.length) {
       clearInterval(interval);
       setIsTyping(false);
+      return;
     }
+
+    setMessages((prev) => {
+      const updated = [...prev];
+      updated[0] = {
+        ...updated[0],
+        text: fullText.slice(0, index + 1),
+      };
+      return updated;
+    });
+
+    index++;
   }, 25);
 
   return () => clearInterval(interval);
 }, [open]);
-
 
 
   return (
@@ -169,8 +175,8 @@ useEffect(() => {
           : "bg-gray-100 text-gray-800 rounded-bl-sm"
       }`}
     >
-      {m.text}
-    </div>
+{typeof m.text === "string" ? m.text : ""}
+ </div>
   </div>
 ))}
 
