@@ -128,6 +128,21 @@ setUser(user);
 
 };
 
+  const seoLogin = async (email, password) => {
+    const res = await api.post("/auth/seo-login/", { email, password });
+    const { access, refresh, user } = res.data;
+
+    sessionStorage.setItem("access", access);
+    sessionStorage.setItem("refresh", refresh);
+
+    api.defaults.headers.common["Authorization"] = `Bearer ${access}`;
+
+    setToken(access);
+    setUser(user);
+
+    return user;
+  };
+
 
   return (
     <AuthContext.Provider
@@ -139,6 +154,7 @@ setUser(user);
         signup,
         logout,
         coordinatorLogin,
+        seoLogin,
         isAuthenticated: !!user,
         
       }}

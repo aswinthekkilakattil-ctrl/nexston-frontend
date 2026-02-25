@@ -12,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import CourseDetail from "./pages/CourseDetail";
 import VideoPlayer from "./pages/VideoPlayer";
 import Navbar from "./components/Navbar";
+import RouteSeo from "./components/RouteSeo";
 import Home from "./pages/Home";
 import TestPage from "./pages/TestPage";
 import TestHistoryPage from "./pages/TestHistoryPage";
@@ -40,6 +41,8 @@ import CoordinatorPayoutDashboard from "./pages/coordinator/CoordinatorPayoutDas
 import CoordinatorPayoutRequest from "./pages/coordinator/CoordinatorPayoutRequest";
 import CoordinatorForgotPassword from "./pages/coordinator/CoordinatorForgotPassword";
 import CoordinatorVerifyOTP from "./pages/coordinator/CoordinatorVerifyOTP";
+import AdminLogin from "./pages/AdminLogin";
+import AdminSeoManager from "./pages/AdminSeoManager";
 
 // ===============================
 // Private Route Wrapper
@@ -58,6 +61,20 @@ function PrivateRoute({ children }) {
   return user ? children : <Navigate to="/auth/login" />;
 }
 
+function AdminRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading...
+      </div>
+    );
+  }
+
+  return user?.role === "seo" ? children : <Navigate to="/seo/login" />;
+}
+
 // ===============================
 // App
 // ===============================
@@ -65,6 +82,7 @@ function App() {
   return (
     <AuthProvider>
       <Router>
+        <RouteSeo />
         {/* NAVBAR */}
         <Navbar />
 
@@ -77,6 +95,15 @@ function App() {
             {/* Auth */}
             <Route path="/auth/signup" element={<Signup />} />
             <Route path="/auth/login" element={<Login  />} />
+            <Route path="/seo/login" element={<AdminLogin />} />
+            <Route
+              path="/seo/dashboard"
+              element={
+                <AdminRoute>
+                  <AdminSeoManager />
+                </AdminRoute>
+              }
+            />
 
             {/* Dashboard */}
             <Route path="/internship" element={<Dashboard />} />

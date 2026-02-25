@@ -1,7 +1,7 @@
 import { useState } from "react";
+import "./CertificateVerify.css";
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE ;
+const API_BASE = import.meta.env.VITE_API_BASE;
 
 export default function CertificateCheck() {
   const [reference, setReference] = useState("");
@@ -41,55 +41,62 @@ export default function CertificateCheck() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="bg-white shadow-xl rounded-lg p-8 max-w-lg w-full">
-        <h1 className="text-2xl font-bold text-center mb-6 text-indigo-600">
-          Certificate Verification
-        </h1>
+    <div className="certificate-verify-page">
+      <div className="certificate-verify-card">
+        <div className="certificate-verify-head">
+          <p className="certificate-verify-kicker">Trusted Validation</p>
+          <h1>Certificate Verification</h1>
+        </div>
 
-        <form onSubmit={handleCheck} className="space-y-4">
+        <form onSubmit={handleCheck} className="certificate-verify-form">
           <input
             type="text"
             placeholder="Enter Reference Number (e.g. NEX/INT/2025/65)"
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            className="w-full px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="certificate-verify-input"
             required
           />
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-md font-semibold transition"
+            className="certificate-verify-button"
           >
             {loading ? "Checking..." : "Verify Certificate"}
           </button>
         </form>
 
         {error && (
-          <div className="mt-6 bg-red-50 text-red-600 p-4 rounded-md">
-            ❌ {error}
+          <div className="certificate-verify-alert certificate-verify-alert-error">
+            {error}
           </div>
         )}
 
         {result && (
-          <div className="mt-6 bg-green-50 border border-green-200 p-5 rounded-md space-y-2">
-            <p className="text-green-700 font-semibold">
-              ✅ Certificate is valid
-            </p>
+          <div className="certificate-verify-alert certificate-verify-alert-success">
+            <p className="certificate-verify-valid">Certificate is valid</p>
 
-            <p><strong>Reference:</strong> {result.reference_number}</p>
-            <p><strong>Student:</strong> {result.student_name}</p>
-            <p><strong>Course:</strong> {result.course}</p>
-            <p><strong>Issued On:</strong> {result.issued_on}</p>
+            <p>
+              <strong>Reference:</strong> {result.reference_number}
+            </p>
+            <p>
+              <strong>Student:</strong> {result.student_name}
+            </p>
+            <p>
+              <strong>Course:</strong> {result.course}
+            </p>
+            <p>
+              <strong>Issued On:</strong> {result.issued_on}
+            </p>
 
             <a
               href={result.certificate_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-block mt-3 text-indigo-600 font-semibold hover:underline"
+              className="certificate-verify-link"
             >
-              📄 View / Download Certificate
+              View / Download Certificate
             </a>
           </div>
         )}

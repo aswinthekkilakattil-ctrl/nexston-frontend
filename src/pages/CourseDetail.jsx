@@ -835,16 +835,16 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
               ) : (
                 /* ---------- Test Button ---------- */
                 <button
-  disabled={testStatusMap[item.test_id]?.passed}
-  onClick={() => handleStartTest(item.test_id)}
-  className={`px-5 py-2 rounded-lg text-white font-medium transition ${
-    testStatusMap[item.test_id]?.passed
-      ? "bg-slate-400 cursor-not-allowed"
-      : testStatusMap[item.test_id]?.attempted
-      ? "bg-amber-600 hover:bg-amber-700"
-      : "bg-emerald-600 hover:bg-emerald-700"
-  }`}
->
+                  disabled={testStatusMap[item.test_id]?.passed}
+                  onClick={() => handleStartTest(item.test_id)}
+                  className={`px-5 py-2 rounded-lg text-white font-medium transition ${
+                    testStatusMap[item.test_id]?.passed
+                      ? "bg-slate-400 cursor-not-allowed"
+                      : testStatusMap[item.test_id]?.attempted
+                      ? "bg-amber-600 hover:bg-amber-700"
+                      : "bg-emerald-600 hover:bg-emerald-700"
+                  }`}
+                >
   {testStatusMap[item.test_id]?.passed
     ? "Test Attempted"
     : testStatusMap[item.test_id]?.attempted
