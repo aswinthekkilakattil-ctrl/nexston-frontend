@@ -461,8 +461,6 @@ const validateImage = (url) =>
 
   return (
     <div className="startup-page">
-    
-
       <main>
         <section className="hero" id="hero">
           <div className="bg-shape bg-shape-a" />

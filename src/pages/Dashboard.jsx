@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
+import "./Dashboard.css";
 
 function Dashboard() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedCourse, setSelectedCourse] = useState(null);
 
   useEffect(() => {
     fetchCourses();
@@ -24,100 +24,167 @@ function Dashboard() {
     }
   };
 
+  const openCoursePopup = (course) => {
+    setSelectedCourse(course);
+  };
+
+  const closeCoursePopup = () => {
+    setSelectedCourse(null);
+  };
+
+  useEffect(() => {
+    if (!selectedCourse) return;
+
+    const onEsc = (event) => {
+      if (event.key === "Escape") closeCoursePopup();
+    };
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onEsc);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [selectedCourse]);
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-xl font-medium text-gray-700 animate-pulse">
-          Loading courses…
-        </div>
+      <div className="dashboard-page dashboard-loading-wrap">
+        <div className="dashboard-loading-text">Loading courses...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-6 lg:px-10 font-[Inter]">
+    <div className="dashboard-page">
+      <div className="dashboard-bg-orb dashboard-bg-orb-top" />
+      <div className="dashboard-bg-orb dashboard-bg-orb-bottom" />
 
-      {/* Header */}
-      <div className="max-w-7xl mx-auto mb-10">
-        <h1 className="text-4xl font-extrabold text-gray-900">
-          🎓 Explore Our Careers
-        </h1>
-        <p className="text-gray-600 mt-2 text-lg">
-          Industry-level training programs curated for real-world skills.
-        </p>
-      </div>
+      <div className="dashboard-container">
+        <div className="dashboard-header">
+          <p className="dashboard-kicker">Career Pathways</p>
+          <h1>Explore Our Careers</h1>
+          <p className="dashboard-subtitle">
+            Industry-level training programs curated for real-world skills.
+          </p>
+        </div>
 
-      {error && (
-        <div className="max-w-7xl mx-auto mb-6">
-          <div className="bg-red-100 text-red-700 p-4 rounded-lg">
+        {error && (
+          <div className="dashboard-error-box" role="alert">
             {error}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Courses */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {courses.map((course) => (
+        {courses.length === 0 ? (
+          <div className="dashboard-empty-state">
+            <h3>No courses available</h3>
+            <p>New programs will be added soon.</p>
+          </div>
+        ) : (
+          <div className="dashboard-grid">
+            {courses.map((course) => (
+              <article key={course.id} className="dashboard-card">
+                {course.image && (
+                  <img
+                    src={course.image}
+                    alt={course.title}
+                    className="dashboard-card-image"
+                    loading="lazy"
+                  />
+                )}
+
+                <div className="dashboard-card-content">
+                  <h2>{course.title}</h2>
+
+                  <div className="dashboard-card-meta">
+                    {course.is_enrolled && (
+                      <span className="dashboard-status-badge">Enrolled</span>
+                    )}
+                  </div>
+
+                  {!course.is_active ? (
+                    <button
+                      disabled
+                      className="dashboard-button dashboard-button-disabled"
+                    >
+                      No Available Slots
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openCoursePopup(course)}
+                      className="dashboard-button dashboard-button-primary"
+                    >
+                      View Programs
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {selectedCourse && (
+        <div
+          className="dashboard-popup-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Program details"
+          onClick={closeCoursePopup}
+        >
           <div
-            key={course.id}
-            className="bg-white rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-200 overflow-hidden"
+            className="dashboard-popup-card"
+            onClick={(e) => e.stopPropagation()}
           >
+            <button
+              type="button"
+              className="dashboard-popup-close"
+              onClick={closeCoursePopup}
+              aria-label="Close popup"
+            >
+              x
+            </button>
 
-            {/* ✅ IMAGE */}
-            {course.image && (
+            {selectedCourse.image && (
               <img
-                src={course.image}
-                alt={course.title}
-                className="w-full h-48 object-cover"
+                src={selectedCourse.image}
+                alt={selectedCourse.title}
+                className="dashboard-popup-image"
                 loading="lazy"
               />
             )}
 
-            <div className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">
-                {course.title}
-              </h2>
-
-              <p className="text-gray-600 line-clamp-3 mb-4">
-                {course.description}
-              </p>
-
-              <div className="flex items-center justify-between mb-4">
-                {course.is_enrolled && (
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
-                    ✔ Enrolled
-                  </span>
-                )}
-              </div>
-
-              {!course.is_active ? (
-                <button
-                  disabled
-                  className="w-full py-2 bg-gray-400 text-white rounded-md font-semibold cursor-not-allowed"
-                >
-                  ❌ No Available Slots
-                </button>
+            <h3>{selectedCourse.title}</h3>
+            {selectedCourse.description ? (
+              selectedCourse.description.includes("<") ? (
+                <div
+                  className="dashboard-popup-description"
+                  dangerouslySetInnerHTML={{ __html: selectedCourse.description }}
+                />
               ) : (
-                <Link
-                  to={`/course/${course.id}`}
-                  className="w-full block text-center py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-semibold transition"
-                >
-                  View Programs →
-                </Link>
-              )}
+                <p className="dashboard-popup-description">
+                  {selectedCourse.description}
+                </p>
+              )
+            ) : (
+              <p className="dashboard-popup-description">
+                This program helps you build practical, job-ready skills.
+              </p>
+            )}
+
+            <div className="dashboard-popup-actions">
+              <Link
+                to={`/course/${selectedCourse.id}`}
+                className="dashboard-button dashboard-button-primary"
+                onClick={closeCoursePopup}
+              >
+                Join Program
+              </Link>
             </div>
           </div>
-        ))}
-      </div>
-
-      {courses.length === 0 && (
-        <div className="text-center py-20">
-          <h3 className="text-2xl font-semibold text-gray-700">
-            No courses available
-          </h3>
-          <p className="text-gray-500 mt-2">
-            New programs will be added soon.
-          </p>
         </div>
       )}
     </div>

@@ -62,7 +62,7 @@ function Navbar() {
           <img
             src={bekolaLogo}
             alt="Bekola Logo"
-            className="h-16 w-auto object-contain"
+            className="h-14 w-auto object-contain"
           />
         </Link>
 
@@ -161,8 +161,7 @@ function Navbar() {
               <Link to="/auth/login" className="nav-link">Login</Link>
               <Link
                 to="/auth/signup"
-                className="bg-indigo-600 text-white px-5 py-2 rounded-md"
-              >
+                className="bg-[#681EAB] hover:bg-[#54168A] text-white px-5 py-2 rounded-md transition duration-300 ease-in-out">
                 Sign Up
               </Link>
             </>

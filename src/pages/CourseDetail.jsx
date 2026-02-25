@@ -547,7 +547,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   // ------------------------------
   return (
     
-  <div className="min-h-screen bg-slate-50 py-10">
+  <div className="course-detail-page min-h-screen bg-slate-50 py-10">
     <div className="flex items-center mb-6">
   <button
     onClick={() => navigate(-1)}
@@ -564,10 +564,10 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
     
 
-    <div className="max-w-7xl mx-auto px-6 space-y-10">
+    <div className="course-detail-container max-w-7xl mx-auto px-6 space-y-10">
 
       {/* ================= HERO ================= */}
-      <div className="bg-white border rounded-2xl shadow-sm p-8 flex flex-col lg:flex-row justify-between gap-8">
+      <div className="course-detail-hero bg-white border rounded-2xl shadow-sm p-8 flex flex-col lg:flex-row justify-between gap-8">
 
         <div className="space-y-4 max-w-3xl">
           
@@ -577,7 +577,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
           </h1>
 
           <div
-            className="prose prose-slate max-w-none"
+            className="course-detail-description prose prose-slate max-w-none"
             dangerouslySetInnerHTML={{
               __html: course.description,
 
@@ -585,7 +585,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
           />
         </div>
 
-        <div className="bg-slate-50 border rounded-xl p-6 w-full lg:w-80 flex flex-col justify-between">
+        <div className="course-detail-action-panel bg-slate-50 border rounded-xl p-6 w-full lg:w-80 flex flex-col justify-between">
 
   {/* -------- PRICE (only if NOT enrolled) -------- */}
   {!course.is_enrolled && (
@@ -630,7 +630,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
       </div>
       {/* ===== PREMIUM OVERALL COURSE PROGRESS ===== */}
 {course.is_enrolled && (
-  <div className="mt-6 rounded-xl border border-slate-200 bg-white/70 backdrop-blur-sm p-4 shadow-sm">
+  <div className="course-detail-progress mt-6 rounded-xl border border-slate-200 bg-white/70 backdrop-blur-sm p-4 shadow-sm">
 
     {/* Header */}
     <div className="flex items-center justify-between mb-2">
@@ -684,7 +684,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
       {/* ================= COURSE CONTENT ================= */}
       {course.is_enrolled && (
-  <div className="bg-white border rounded-2xl shadow-sm p-8">
+  <div className="course-detail-content bg-white border rounded-2xl shadow-sm p-8">
   <h2 className="text-2xl font-bold text-slate-900 mb-6">
     Course Content
   </h2>
@@ -867,7 +867,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
       {/* ================= GITHUB SUBMISSION ================= */}
       <div
-  className={`border rounded-2xl shadow-sm p-6 transition ${
+  className={`course-detail-github border rounded-2xl shadow-sm p-6 transition ${
     githubUnlocked
       ? "bg-white"
       : "bg-slate-100 opacity-80"
@@ -905,15 +905,15 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
     <button
       onClick={submitGithubLink}
       disabled={courseCompleted || isSubmitting}
-      className={`relative px-6 py-3 rounded-lg text-white font-medium
+      className={`course-detail-submit-btn relative px-6 py-3 rounded-lg text-white font-medium
         flex items-center justify-center gap-2
         transition-all duration-300
         ${
           courseCompleted
             ? "bg-emerald-600 cursor-default"
             : isSubmitting
-            ? "bg-indigo-500 cursor-not-allowed"
-            : "bg-indigo-600 hover:bg-indigo-700"
+            ? "bg-[#8f4cc9] cursor-not-allowed"
+            : "bg-[#681EAB] hover:bg-[#5a1995]"
         }`}
     >
       {/* ⏳ Loading */}
@@ -943,7 +943,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 </div>
       {/* ================= COMPLETION ================= */}
       {courseCompleted && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center">
+        <div className="course-detail-completion bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center">
           <h3 className="text-2xl font-bold text-emerald-700 mb-3">
             🎉 Course completed successfully. Your certificate will be issued 6 weeks after enrollment. You will be notified via email.
           </h3>

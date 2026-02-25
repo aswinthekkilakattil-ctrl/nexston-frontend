@@ -1,7 +1,6 @@
 export default function AboutUs() {
   return (
     <div className="bg-white text-gray-800">
-
       {/* ================= INTRO ================= */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-6xl mx-auto px-6">
@@ -139,7 +138,7 @@ export default function AboutUs() {
             <p className="text-sm">
               No. 4/461, 2nd Floor, Suite #697<br />
               Valamkottil Towers, Judgemukku<br />
-              Kakkanad, Kochi – 682021
+              Kakkanad, Kochi - 682021
             </p>
             <p className="mt-3 text-sm">
               Email: support@nexston.in<br />
@@ -149,7 +148,7 @@ export default function AboutUs() {
         </div>
 
         <div className="mt-10 text-center text-sm text-gray-400">
-          © 2026 Nexston Corporations Pvt Ltd. All rights reserved.
+          (c) 2026 Nexston Corporations Pvt Ltd. All rights reserved.
         </div>
       </section>
     </div>
