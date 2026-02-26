@@ -539,6 +539,9 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
     Boolean(lastModule) && lastModule.is_completed === true;
 
   const courseCompleted = Boolean(savedGithubLink);
+  const hasCourseTests = modules.some(
+    (item) => item.item_type === "test" && item.test_id
+  );
 
 
   
@@ -613,7 +616,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
         >
           {paying ? "Processing..." : "Enroll Now"}
         </button>
-      ) : (
+      ) : hasCourseTests ? (
         <Link
           to={`/courses/${id}/tests/history`}
           className="block text-center border border-indigo-600
@@ -622,7 +625,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
         >
           View Test History
         </Link>
-      )}
+      ) : null}
     </div>
 
 </div>

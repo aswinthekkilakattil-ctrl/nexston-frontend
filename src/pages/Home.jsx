@@ -5,6 +5,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import AIChatWidget from "../components/AIChatWidget";
 import { FaInstagram, FaFacebookF, FaLinkedinIn } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
+import footerImage from "../assets/footer.png";
 
 
 
@@ -482,7 +483,7 @@ const validateImage = (url) =>
                 <a href="#contact" className="btn btn-primary">
                   Start a Project
                 </a>
-                <a href="#provide" className="btn btn-ghost">
+                <a href="/products" className="btn btn-ghost">
                   Explore Services
                 </a>
               </div>
@@ -776,6 +777,7 @@ const validateImage = (url) =>
               solutions, digital engineering services, and industry-aligned
               skilling programs focused on practical, real-world learning.
             </p>
+            <img className="footer-art" src={footerImage} alt="" aria-hidden="true" />
           </div>
 
           <div className="footer-col">

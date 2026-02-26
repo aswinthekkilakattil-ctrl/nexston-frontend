@@ -7,6 +7,8 @@ import Swal from "sweetalert2";
 
 
 function Signup() {
+  const batchYears = Array.from({ length: 51 }, (_, index) => 2000 + index);
+
   const [formData, setFormData] = useState({
   email: "",
   full_name: "",
@@ -311,12 +313,11 @@ function Signup() {
     className="w-full border rounded-lg p-2 mt-1"
   >
     <option value="">Select Batch</option>
-    <option value="2024">2024</option>
-    <option value="2025">2025</option>
-    <option value="2026">2026</option>
-    <option value="2027">2027</option>
-    <option value="2028">2028</option>
-    <option value="2029">2029</option>
+    {batchYears.map((year) => (
+      <option key={year} value={String(year)}>
+        {year}
+      </option>
+    ))}
   </select>
 </div>
 

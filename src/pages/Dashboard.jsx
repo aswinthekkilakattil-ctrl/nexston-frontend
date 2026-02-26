@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import "./Dashboard.css";
 
 function Dashboard() {
+  const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,6 +26,10 @@ function Dashboard() {
   };
 
   const openCoursePopup = (course) => {
+    if (course.is_enrolled) {
+      navigate(`/course/${course.id}`);
+      return;
+    }
     setSelectedCourse(course);
   };
 

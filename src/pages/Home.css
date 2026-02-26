@@ -973,6 +973,21 @@ a {
   gap: 0.45rem;
 }
 
+.footer-art {
+  margin-top: 0.55rem;
+  width: min(132px, 78%);
+  height: auto;
+  object-fit: contain;
+  opacity: 0.95;
+  filter: drop-shadow(0 8px 16px rgba(18, 41, 109, 0.35));
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.footer-art:hover {
+  transform: translateY(-2px);
+  opacity: 1;
+}
+
 .site-footer h3 {
   margin: 0 0 0.45rem;
   color: #ffffff;
@@ -1388,6 +1403,10 @@ a {
 
   .verify-btn {
     width: fit-content;
+  }
+
+  .footer-art {
+    width: min(124px, 60%);
   }
 }
 
