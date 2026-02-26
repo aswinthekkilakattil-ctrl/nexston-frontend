@@ -43,6 +43,7 @@ import CoordinatorForgotPassword from "./pages/coordinator/CoordinatorForgotPass
 import CoordinatorVerifyOTP from "./pages/coordinator/CoordinatorVerifyOTP";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSeoManager from "./pages/AdminSeoManager";
+import Products from "./pages/Products";
 
 // ===============================
 // Private Route Wrapper
@@ -203,6 +204,7 @@ function App() {
 
             <Route path="/coordinator/forgot-password" element={<CoordinatorForgotPassword />} />
             <Route path="/coordinator/verify-otp" element={<CoordinatorVerifyOTP />} />
+            <Route path="/products" element={<Products />} />
 
 
 

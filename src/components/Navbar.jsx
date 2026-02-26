@@ -73,37 +73,35 @@ function Navbar() {
           {isNormalUser && (
             <>
               <Link to="/" className="nav-link">Home</Link>
+              <Link to="/products" className="nav-link">Products</Link>
 
-              <div className="relative">
-                <button
-                  onClick={() => setCareersOpen(!careersOpen)}
-                  className="nav-link flex items-center gap-1"
-                >
-                  Careers <FiChevronDown size={16} />
-                </button>
+              <div className="relative group">
+  <button className="nav-link flex items-center gap-1">
+    Careers <FiChevronDown size={16} />
+  </button>
 
-                {careersOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-44 bg-white border rounded-md shadow-lg">
-                    <Link
-                      to="/jobs"
-                      onClick={() => setCareersOpen(false)}
-                      className="block px-4 py-2 hover:bg-gray-100"
-                    >
-                      Available Jobs
-                    </Link>
+  <div className="absolute top-full left-0 mt-2 w-44 bg-white border rounded-md shadow-lg 
+                  opacity-0 invisible group-hover:opacity-100 group-hover:visible 
+                  transition-all duration-200">
+    
+    <Link
+      to="/jobs"
+      className="block px-4 py-2 hover:bg-gray-100"
+    >
+      Available Jobs
+    </Link>
 
-                    <Link
-                      to="/internship"
-                      onClick={() => setCareersOpen(false)}
-                      className="block px-4 py-2 hover:bg-gray-100"
-                    >
-                      Internships
-                    </Link>
-                  </div>
-                )}
-              </div>
+    <Link
+      to="/internship"
+      className="block px-4 py-2 hover:bg-gray-100"
+    >
+      Internships
+    </Link>
 
-              <Link to="/aboutus" className="nav-link">About Us</Link>
+  </div>
+</div>
+
+              {/* <Link to="/aboutus" className="nav-link">About Us</Link> */}
               <Link to="/contact" className="nav-link">Contact</Link>
             </>
           )}
@@ -127,36 +125,37 @@ function Navbar() {
           {!user && (
             <>
             <Link to="/" className="nav-link">Home</Link>
+            <Link to="/products" className="nav-link">Products</Link>
 
-            <div className="relative">
-                <button
-                  onClick={() => setCareersOpen(!careersOpen)}
-                  className="nav-link flex items-center gap-1"
-                >
-                  Careers <FiChevronDown size={16} />
-                </button>
 
-                {careersOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-44 bg-white border rounded-md shadow-lg">
-                    <Link
-                      to="/jobs"
-                      onClick={() => setCareersOpen(false)}
-                      className="block px-4 py-2 hover:bg-gray-100"
-                    >
-                      Available Jobs
-                    </Link>
+                <div className="relative group">
+  <button className="nav-link flex items-center gap-1">
+    Careers <FiChevronDown size={16} />
+  </button>
 
-                    <Link
-                      to="/internship"
-                      onClick={() => setCareersOpen(false)}
-                      className="block px-4 py-2 hover:bg-gray-100"
-                    >
-                      Internships
-                    </Link>
-                  </div>
-                )}
-              </div>
-              <Link to="/aboutus" className="nav-link">About Us</Link>
+  <div className="absolute top-full left-0 mt-2 w-44 bg-white border rounded-md shadow-lg 
+                  opacity-0 invisible group-hover:opacity-100 group-hover:visible 
+                  transition-all duration-200">
+    
+    <Link
+      to="/jobs"
+      className="block px-4 py-2 hover:bg-gray-100"
+    >
+      Available Jobs
+    </Link>
+
+    <Link
+      to="/internship"
+      className="block px-4 py-2 hover:bg-gray-100"
+    >
+      Internships
+    </Link>
+
+  </div>
+</div>
+              <Link to="/contact" className="nav-link">Contact</Link>
+
+              {/* <Link to="/aboutus" className="nav-link">About Us</Link> */}
 
               <Link to="/auth/login" className="nav-link">Login</Link>
               <Link
@@ -269,7 +268,9 @@ function Navbar() {
           {isNormalUser && (
             <>
               <MobileLink to="/">Home</MobileLink>
-              <MobileLink to="/aboutus">About Us</MobileLink>
+              <MobileLink to="/products">Products</MobileLink>
+
+              {/* <MobileLink to="/aboutus">About Us</MobileLink> */}
               <MobileLink to="/contact">Contact</MobileLink>
               <div>
               <button
@@ -316,7 +317,7 @@ function Navbar() {
               <MobileLink to="/auth/login">Login</MobileLink>
               <MobileLink to="/auth/signup">Sign Up</MobileLink>
               <MobileLink to="/">Home</MobileLink>
-              <MobileLink to="/aboutus">About Us</MobileLink>
+              <MobileLink to="/products">Products</MobileLink>
               <MobileLink to="/contact">Contact</MobileLink>
               <div>
               <button

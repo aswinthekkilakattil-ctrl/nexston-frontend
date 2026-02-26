@@ -22,6 +22,7 @@ function AvailableJobs() {
           className="border rounded-lg p-4 cursor-pointer hover:shadow-lg"
         >
           <div className="w-full aspect-video overflow-hidden rounded-lg">
+            <br /><br /><br />
   <img
     src={job.image}
     crossOrigin="anonymous"
