@@ -730,7 +730,7 @@ const validateImage = (url) =>
             <div className="fixed bottom-6 right-4 sm:right-6 flex flex-col items-end gap-4 z-50">
 
 {/* AI Chat Wrapper */}
-<div className="flex flex-col items-end gap-2">
+{/* <div className="flex flex-col items-end gap-2">
 
   {!chatOpen && (
     <div className="
@@ -747,7 +747,7 @@ const validateImage = (url) =>
   )}
 
   <AIChatWidget open={chatOpen} setOpen={setChatOpen} />
-</div>
+</div> */}
 
   {/* WhatsApp */}
   <a

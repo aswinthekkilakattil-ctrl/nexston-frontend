@@ -207,7 +207,14 @@ function AppContent() {
           <Route path="/bills" element={<Bills />} />
           <Route path="/support" element={<Support />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/videoupload" element={<VideoUpload />} />
+          <Route
+            path="/videoupload"
+            element={
+              <SuperAdminRoute>
+                <VideoUpload />
+              </SuperAdminRoute>
+            }
+          />
           <Route path="/forget-password" element={<ForgotPassword />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />

@@ -466,12 +466,12 @@ try {
   // ------------------------------
   // ATTACHMENTS
   // ------------------------------
-const loadAttachmentTree = async (videoId) => {
+const loadAttachmentTree = async (videoId, videoCourseId = id) => {
   try {
     setAttachmentLoading(prev => ({ ...prev, [videoId]: true }));
 
     const res = await api.get(
-      `/courses/${id}/videos/${videoId}/attachment-tree/`
+      `/courses/${videoCourseId}/videos/${videoId}/attachment-tree/`
     );
 
     setTreeByVideo(prev => ({
@@ -481,15 +481,15 @@ const loadAttachmentTree = async (videoId) => {
   } finally {
     setAttachmentLoading(prev => ({ ...prev, [videoId]: false }));
   }
-};
+  };
 
 
 
-  const loadFileContent = async (videoId, filePath) => {
+  const loadFileContent = async (videoId, filePath, videoCourseId = id) => {
     try {
       setFileContentLoading((prev) => ({ ...prev, [videoId]: true }));
       const res = await api.get(
-        `/courses/${id}/videos/${videoId}/attachment-content/${filePath}/`
+        `/courses/${videoCourseId}/videos/${videoId}/attachment-content/${filePath}/`
       );
       setFileContent(res.data.content);
     } finally {
@@ -701,6 +701,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   <div className="space-y-4">
     {courseModuleItems.map((item) => {
       const isItemUnlocked = Boolean(course.is_enrolled && item.is_unlocked);
+      const itemVideoCourseId = id;
 
       return (
         <div
@@ -743,7 +744,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
         {/* 🔹 Video Thumbnail */}
         <Link
-          to={`/courses/${id}/video/${item.video_id || item.item_id}`}
+          to={`/courses/${itemVideoCourseId}/video/${item.video_id || item.item_id}`}
           onClick={(e) => e.stopPropagation()}
           className="shrink-0"
         >
@@ -780,7 +781,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              loadAttachmentTree(item.video_id);
+                              loadAttachmentTree(item.video_id, itemVideoCourseId);
                             }}
                             className="text-sm font-medium text-indigo-600 hover:text-indigo-800 underline"
                           >
@@ -791,7 +792,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
                     onClick={(e) => {
                       e.stopPropagation();
                       window.open(
-                        `/api/courses/${id}/videos/${item.video_id}/attachment-download/`,
+                        `/api/courses/${itemVideoCourseId}/videos/${item.video_id}/attachment-download/`,
                         "_blank"
                       );
                     }}
@@ -828,7 +829,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
                     <TreeView
   tree={treeByVideo[item.video_id]}
   onSelect={(fp) => {
-    loadFileContent(item.video_id, fp);
+    loadFileContent(item.video_id, fp, itemVideoCourseId);
   }}
 />
 

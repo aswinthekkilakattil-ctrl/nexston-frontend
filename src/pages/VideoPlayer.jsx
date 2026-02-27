@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import Hls from "hls.js";
 import Plyr from "plyr";
 import "plyr/dist/plyr.css";
@@ -13,6 +13,7 @@ const isMobile = () =>
 
 export default function VideoPlayer() {
   const { courseId, videoId } = useParams();
+  const navigate = useNavigate();
 
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
@@ -22,13 +23,30 @@ export default function VideoPlayer() {
   const hasSeekedRef = useRef(false);
 
   const [videoUrl, setVideoUrl] = useState(null);
+  const [videoMeta, setVideoMeta] = useState(null);
   const [lastPosition, setLastPosition] = useState(0);
+  const [isCurrentVideoCompleted, setIsCurrentVideoCompleted] = useState(false);
+  const [moduleItems, setModuleItems] = useState([]);
 
   /* 🔹 Mobile quality UI state */
   const [qualities, setQualities] = useState([]);
   const [currentQuality, setCurrentQuality] = useState("Auto");
   const [showQualityMenu, setShowQualityMenu] = useState(false);
   const durationSavedRef = useRef(false);
+
+  useEffect(() => {
+    // Reset player-local state when route video changes so section updates without hard reload.
+    setVideoUrl(null);
+    setVideoMeta(null);
+    setLastPosition(0);
+    setIsCurrentVideoCompleted(false);
+    setQualities([]);
+    setCurrentQuality("Auto");
+    setShowQualityMenu(false);
+    hasSeekedRef.current = false;
+    lastSentRef.current = 0;
+    durationSavedRef.current = false;
+  }, [courseId, videoId]);
 
 
   /* -----------------------------
@@ -37,7 +55,10 @@ export default function VideoPlayer() {
   useEffect(() => {
     api
       .get(`/courses/${courseId}/videos/${videoId}/`)
-      .then((res) => setVideoUrl(res.data.video_url));
+      .then((res) => {
+        setVideoUrl(res.data.video_url);
+        setVideoMeta(res.data);
+      });
   }, [courseId, videoId]);
 
   /* -----------------------------
@@ -50,6 +71,18 @@ export default function VideoPlayer() {
         if (res.data.last_position) {
           setLastPosition(res.data.last_position);
         }
+        setIsCurrentVideoCompleted(Boolean(res.data.is_completed));
+      });
+  }, [courseId, videoId]);
+
+  useEffect(() => {
+    api
+      .get(`/courses/${courseId}/module-progress/`)
+      .then((res) => {
+        setModuleItems(res.data?.modules || []);
+      })
+      .catch(() => {
+        setModuleItems([]);
       });
   }, [courseId, videoId]);
 
@@ -182,7 +215,7 @@ const sendProgress = (force = false) => {
   const duration = Math.floor(video.duration);
 
   // ⏱ Throttle progress updates
-  if (!force && currentTime - lastSentRef.current < 5) return;
+  if (!force && currentTime - lastSentRef.current < 1) return;
   lastSentRef.current = currentTime;
 
   // ✅ Fallback: save duration if not saved yet
@@ -223,6 +256,7 @@ const sendProgress = (force = false) => {
   )
   .then((res) => {
     console.log("Progress saved:", res.data);
+    setIsCurrentVideoCompleted(Boolean(res.data.is_completed));
   })
   .catch((err) => {
     console.error("Progress save failed:", err.response?.data || err.message);
@@ -248,30 +282,61 @@ const sendProgress = (force = false) => {
   });
 };
 
-  /* ⏱ Progress sync every 5 seconds */
+  /* ⏱ Progress sync every 1 second */
   useEffect(() => {
     const interval = setInterval(() => {
       sendProgress(false);
-    }, 5000);
+    }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [courseId, videoId]);
 
   /* -----------------------------
      UI
   ----------------------------- */
-  return (
-    <div className="min-h-screen bg-white px-4 py-6">
-      <Link
-        to={`/course/${courseId}`}
-        className="mb-4 inline-block text-sm text-indigo-600"
-      >
-        ← Back
-      </Link>
+  const currentVideoIdNum = Number(videoId);
+  const currentModule = moduleItems.find(
+    (m) => m.item_type === "video" && m.video_id === currentVideoIdNum
+  );
+  const nextVideos = currentModule
+    ? moduleItems
+        .filter(
+          (m) =>
+            m.item_type === "video" &&
+            m.video_id &&
+            m.order > currentModule.order
+        )
+        .sort((a, b) => a.order - b.order)
+    : [];
+  const immediateNextVideoId = nextVideos[0]?.video_id || null;
 
-      <div className="mx-auto max-w-6xl w-full md:w-3/4">
-        <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
+  return (
+    <div className="min-h-screen bg-slate-50 px-4 py-6">
+      <div className="mx-auto max-w-6xl">
+        <Link
+          to={`/course/${courseId}`}
+          className="mb-4 inline-block text-sm font-medium text-indigo-600"
+        >
+          ← Back to Course
+        </Link>
+
+        <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+            Course Video
+          </p>
+          <h1 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
+            {videoMeta?.title || "Video Lesson"}
+          </h1>
+          {/* {videoMeta?.description ? (
+            <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600 sm:text-base">
+              {videoMeta.description}
+            </p>
+          ) : null} */}
+        </div>
+
+        <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
           <video
+  key={`${courseId}-${videoId}`}
   ref={videoRef}
   playsInline
   preload="metadata"
@@ -350,6 +415,81 @@ const sendProgress = (force = false) => {
                 </div>
               )}
             </>
+          )}
+        </div>
+
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 shadow-sm sm:p-6">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500" />
+            <h3 className="text-base font-bold text-slate-900 sm:text-lg">About This Video</h3>
+          </div>
+
+          {videoMeta?.description?.trim() ? (
+            <div
+              className="text-sm leading-7 text-slate-700 sm:text-base
+                         [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6
+                         [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6
+                         [&_li]:mb-1 [&_p]:mb-3"
+              dangerouslySetInnerHTML={{ __html: videoMeta.description }}
+            />
+          ) : (
+            <p className="text-sm leading-6 text-slate-500 sm:text-base">
+              No description added for this video yet.
+            </p>
+          )}
+        </div>
+
+        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900">Up Next</h2>
+            {!isCurrentVideoCompleted ? (
+              <span className="text-xs font-medium text-amber-600">
+                Complete this video 90% to unlock
+              </span>
+            ) : null}
+          </div>
+
+          {nextVideos.length ? (
+            <div className="space-y-3">
+              {nextVideos.map((item) => (
+                (() => {
+                  const isImmediateNext = item.video_id === immediateNextVideoId;
+                  const canAccess = isCurrentVideoCompleted && isImmediateNext;
+                  return (
+                <button
+                  key={item.video_id}
+                  type="button"
+                  onClick={() => {
+                    if (!canAccess) return;
+                    navigate(`/courses/${courseId}/video/${item.video_id}`);
+                  }}
+                  disabled={!canAccess}
+                  className={`w-full rounded-lg border p-3 text-left transition ${
+                    canAccess
+                      ? "border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50"
+                      : "cursor-not-allowed border-slate-200 bg-slate-100 opacity-70"
+                  }`}
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Module {item.order}
+                  </p>
+                  <p className="text-sm font-semibold text-slate-900 sm:text-base">
+                    {item.title}
+                  </p>
+                  {!canAccess ? (
+                    <p className="mt-1 text-xs text-slate-500">
+                      {isCurrentVideoCompleted
+                        ? "Complete previous suggested video first"
+                        : "Unlocks after current video reaches 90%"}
+                    </p>
+                  ) : null}
+                </button>
+                  );
+                })()
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500">No next videos in this course.</p>
           )}
         </div>
       </div>

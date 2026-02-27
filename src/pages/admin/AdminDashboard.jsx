@@ -5,6 +5,7 @@ import api from "../../services/api";
 export default function AdminDashboard() {
   const [models, setModels] = useState([]);
   const [users, setUsers] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -19,6 +20,8 @@ export default function AdminDashboard() {
         ]);
         setModels(modelsRes.data || []);
         setUsers(usersRes.data || []);
+        const coursesRes = await api.get("/courses/");
+        setCourses(coursesRes.data || []);
       } catch (err) {
         setError(err?.response?.data?.error || "Failed to load admin dashboard data.");
       } finally {
@@ -82,6 +85,44 @@ export default function AdminDashboard() {
             <p className="text-xs uppercase tracking-wide text-slate-500">Students</p>
             <p className="text-2xl font-bold text-slate-900">{roleCounts.student}</p>
           </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-xl font-semibold text-slate-900">Course Video Upload</h2>
+            <Link
+              to="/videoupload"
+              className="rounded-lg bg-slate-700 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              Open Upload Page
+            </Link>
+          </div>
+          {loading ? (
+            <p className="text-slate-500">Loading courses...</p>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {courses.map((course) => (
+                <div
+                  key={course.id}
+                  className="flex items-center justify-between rounded-lg border border-slate-200 p-3"
+                >
+                  <div>
+                    <p className="font-semibold text-slate-900">{course.title}</p>
+                    <p className="text-xs text-slate-500">Course ID: {course.id}</p>
+                  </div>
+                  <Link
+                    to={`/videoupload?courseId=${course.id}`}
+                    className="rounded-lg bg-[#681EAB] px-3 py-2 text-sm font-semibold text-white hover:bg-[#5a1995]"
+                  >
+                    Upload Video
+                  </Link>
+                </div>
+              ))}
+              {!courses.length ? (
+                <p className="text-slate-500">No courses found.</p>
+              ) : null}
+            </div>
+          )}
         </section>
 
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
