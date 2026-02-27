@@ -265,7 +265,7 @@ export default function VideoPlayer() {
           to={`/course/${courseId}`}
           className="mb-4 inline-block text-sm font-medium text-indigo-600"
         >
-          ? Back to Course
+          ← Back to Course
         </Link>
 
         <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
