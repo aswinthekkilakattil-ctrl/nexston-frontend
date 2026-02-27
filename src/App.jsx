@@ -127,7 +127,7 @@ function AppContent() {
 
           <Route path="/auth/signup" element={<Signup />} />
           <Route path="/auth/login" element={<Login />} />
-          <Route path="/admin/login" element={<AdminPortalLogin />} />
+          <Route path="/panel/login" element={<AdminPortalLogin />} />
           <Route path="/seo/login" element={<AdminLogin />} />
           <Route
             path="/seo/dashboard"
