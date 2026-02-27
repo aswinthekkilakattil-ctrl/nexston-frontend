@@ -8,7 +8,7 @@ const DEFAULT_SEO = {
   keywords: "nexston, internship, technology",
   og_title: "Nexston",
   og_description: "Nexston digital engineering and internship programs.",
-  og_image: "",
+  og_image: "/whatsapp-preview.jpg",
   canonical_url: "",
   robots: "index,follow",
 };
@@ -98,6 +98,9 @@ export default function RouteSeo() {
   const canonical =
     seo.canonical_url ||
     `${window.location.origin}${normalizedPath}`;
+  const socialImage = seo.og_image
+    ? new URL(seo.og_image, window.location.origin).href
+    : `${window.location.origin}/whatsapp-preview.jpg`;
 
   return (
     <Helmet>
@@ -116,7 +119,16 @@ export default function RouteSeo() {
       />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={canonical} />
-      {seo.og_image ? <meta property="og:image" content={seo.og_image} /> : null}
+      <meta property="og:image" content={socialImage} />
+      <meta property="og:image:secure_url" content={socialImage} />
+      <meta property="og:image:alt" content={seo.title || DEFAULT_SEO.title} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={seo.og_title || seo.title} />
+      <meta
+        name="twitter:description"
+        content={seo.og_description || seo.description}
+      />
+      <meta name="twitter:image" content={socialImage} />
 
       <link rel="canonical" href={canonical} />
     </Helmet>

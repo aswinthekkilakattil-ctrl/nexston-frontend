@@ -979,6 +979,10 @@ a {
   animation: riseIn 0.8s ease both;
 }
 
+.site-footer.home-site-footer {
+  margin: 0;
+}
+
 .site-footer-inner {
   width: min(1200px, 92%);
   margin: 0 auto;

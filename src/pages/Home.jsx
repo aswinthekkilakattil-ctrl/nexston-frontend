@@ -768,7 +768,7 @@ const validateImage = (url) =>
 
 
 
-      <footer className="site-footer">
+      <footer className="site-footer home-site-footer">
         <div className="site-footer-inner">
           <div className="footer-col">
             <h3>Nexston Corporations Pvt Ltd</h3>
