@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
@@ -44,10 +46,8 @@ import CoordinatorVerifyOTP from "./pages/coordinator/CoordinatorVerifyOTP";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSeoManager from "./pages/AdminSeoManager";
 import Products from "./pages/Products";
+import loadingImage from "./assets/loading.png";
 
-// ===============================
-// Private Route Wrapper
-// ===============================
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth();
 
@@ -76,154 +76,147 @@ function AdminRoute({ children }) {
   return user?.role === "seo" ? children : <Navigate to="/seo/login" />;
 }
 
-// ===============================
-// App
-// ===============================
+function AppContent() {
+  const location = useLocation();
+  const [showHomeSplash, setShowHomeSplash] = useState(location.pathname === "/");
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setShowHomeSplash(false);
+      return undefined;
+    }
+
+    setShowHomeSplash(true);
+
+    const hideSplash = () => setShowHomeSplash(false);
+
+    if (document.readyState === "complete") {
+      hideSplash();
+      return undefined;
+    }
+
+    window.addEventListener("load", hideSplash);
+    return () => window.removeEventListener("load", hideSplash);
+  }, [location.pathname]);
+
+  if (showHomeSplash) {
+    return (
+      <div className="app-splash-wrap">
+        <img className="app-splash-image" src={loadingImage} alt="Loading" />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <RouteSeo />
+      <Navbar />
+
+      <main className="pt-0 min-h-screen bg-gray-50 overflow-y-auto">
+        <Routes>
+          <Route path="/" element={<Home />} />
+
+          <Route path="/auth/signup" element={<Signup />} />
+          <Route path="/auth/login" element={<Login />} />
+          <Route path="/seo/login" element={<AdminLogin />} />
+          <Route
+            path="/seo/dashboard"
+            element={
+              <AdminRoute>
+                <AdminSeoManager />
+              </AdminRoute>
+            }
+          />
+
+          <Route path="/internship" element={<Dashboard />} />
+
+          <Route
+            path="/course/:id"
+            element={
+              <PrivateRoute>
+                <CourseDetail />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/courses/:courseId/video/:videoId"
+            element={
+              <PrivateRoute>
+                <VideoPlayer />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/courses/:id/tests/history"
+            element={
+              <PrivateRoute>
+                <TestHistoryPage />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/courses/:course_id/tests/:test_id"
+            element={
+              <PrivateRoute>
+                <TestPage />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/my-certificates"
+            element={
+              <PrivateRoute>
+                <MyCertificates />
+              </PrivateRoute>
+            }
+          />
+
+          <Route path="/verify-certificate" element={<CertificateVerify />} />
+          <Route path="/announcements" element={<Announcements />} />
+          <Route path="/profile" element={<StudentProfile />} />
+          <Route path="/bills" element={<Bills />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/videoupload" element={<VideoUpload />} />
+          <Route path="/forget-password" element={<ForgotPassword />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/refund-policy" element={<RefundPolicy />} />
+          <Route path="/shipping-policy" element={<ShippingPolicy />} />
+          <Route path="/aboutus" element={<AboutUs />} />
+          <Route path="/Jobs" element={<AvailableJobs />} />
+          <Route path="/jobs/:id" element={<AvailableJobDetail />} />
+          <Route path="/coordinator/signup" element={<CoordinatorSignup />} />
+          <Route path="/coordinator/login" element={<CoordinatorLogin />} />
+
+          <Route path="/coordinator" element={<CoordinatorLayout />}>
+            <Route index element={<CoordinatorHome />} />
+            <Route path="dashboard" element={<CoordinatorHome />} />
+            <Route path="profile" element={<CoordinatorProfile />} />
+          </Route>
+
+          <Route path="/coordinator/payout-dashboard" element={<CoordinatorPayoutDashboard />} />
+          <Route path="/coordinator/request-payout" element={<CoordinatorPayoutRequest />} />
+          <Route path="/coordinator/forgot-password" element={<CoordinatorForgotPassword />} />
+          <Route path="/coordinator/verify-otp" element={<CoordinatorVerifyOTP />} />
+          <Route path="/products" element={<Products />} />
+
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
+
 function App() {
   return (
     <AuthProvider>
       <Router>
-        <RouteSeo />
-        {/* NAVBAR */}
-        <Navbar />
-
-        {/* MAIN CONTENT */}
-<main className="pt-0 min-h-screen bg-gray-50 overflow-y-auto">
-          <Routes>
-            {/* Public */}
-            <Route path="/" element={<Home />} />
-
-            {/* Auth */}
-            <Route path="/auth/signup" element={<Signup />} />
-            <Route path="/auth/login" element={<Login  />} />
-            <Route path="/seo/login" element={<AdminLogin />} />
-            <Route
-              path="/seo/dashboard"
-              element={
-                <AdminRoute>
-                  <AdminSeoManager />
-                </AdminRoute>
-              }
-            />
-
-            {/* Dashboard */}
-            <Route path="/internship" element={<Dashboard />} />
-
-
-
-            {/* Course Detail */}
-            <Route
-              path="/course/:id"
-              element={
-                <PrivateRoute>
-                  <CourseDetail />
-                </PrivateRoute>
-              }
-            />
-
-            {/* Video Player */}
-              <Route
-  path="/courses/:courseId/video/:videoId"
-  element={
-    <PrivateRoute>
-      <VideoPlayer />
-    </PrivateRoute>
-  }
-/>
-
-
-            {/* ✅ FIXED TEST ROUTE (IMPORTANT) */}
-            {/* Matches backend + TestPage useParams */}
-            <Route
-              path="/courses/:course_id/tests/:test_id"
-              element={
-                <PrivateRoute>
-                  <TestPage />
-                </PrivateRoute>
-              }
-            />
-
-            {/* Test History */}
-            {/* ✅ Test History — MUST BE FIRST */}
-<Route
-  path="/courses/:id/tests/history"
-  element={
-    <PrivateRoute>
-      <TestHistoryPage />
-    </PrivateRoute>
-  }
-/>
-
-{/* ✅ Single Test */}
-<Route
-  path="/courses/:course_id/tests/:test_id"
-  element={
-    <PrivateRoute>
-      <TestPage />
-    </PrivateRoute>
-  }
-/>
-
-            {/* Certificates */}
-            <Route
-              path="/my-certificates"
-              element={
-                <PrivateRoute>
-                  <MyCertificates />
-                </PrivateRoute>
-              }
-            />
-
-            <Route path="/verify-certificate" element={<CertificateVerify />} />
-            <Route path="/announcements" element={<Announcements />} />
-            <Route path="/profile" element={<StudentProfile />} />
-            <Route path="/bills" element={<Bills />} />
-            <Route path="/support" element={<Support />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/videoupload" element={<VideoUpload />} />
-            <Route path="/forget-password" element={<ForgotPassword />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
-            <Route path="/refund-policy" element={<RefundPolicy />} />
-            <Route path="/shipping-policy" element={<ShippingPolicy />} />
-            <Route path="/aboutus" element={<AboutUs />} />
-            <Route path="/Jobs" element={<AvailableJobs />} />
-            <Route path="/jobs/:id" element={<AvailableJobDetail />} />
-            <Route path="/coordinator/signup" element={<CoordinatorSignup />} />
-            <Route path="/coordinator/login" element={<CoordinatorLogin />} />
-
-
-            <Route path="/coordinator" element={<CoordinatorLayout />}>
-            <Route index element={<CoordinatorHome />} />
-            <Route path="dashboard" element={<CoordinatorHome />} />
-            <Route path="profile" element={<CoordinatorProfile />} />
-            </Route>
-
-            <Route path="/coordinator/payout-dashboard" element={<CoordinatorPayoutDashboard />} />
-            <Route path="/coordinator/request-payout" element={<CoordinatorPayoutRequest />} />
-
-            <Route path="/coordinator/forgot-password" element={<CoordinatorForgotPassword />} />
-            <Route path="/coordinator/verify-otp" element={<CoordinatorVerifyOTP />} />
-            <Route path="/products" element={<Products />} />
-
-
-
-            
-
-
-
-
-
-
-
-
-
-
-
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" />} />
-          </Routes>
-        </main>
+        <AppContent />
       </Router>
     </AuthProvider>
   );
