@@ -3,7 +3,7 @@ export default function AboutUs() {
     <div className="bg-white text-gray-800">
       {/* ================= INTRO ================= */}
       <section className="py-20 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="page-container">
           <h1 className="text-4xl font-extrabold text-indigo-700">
             About Nexston Corporations Pvt Ltd
           </h1>
@@ -18,7 +18,7 @@ export default function AboutUs() {
 
       {/* ================= WHO WE SERVE ================= */}
       <section className="py-20">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="page-container">
           <h2 className="text-3xl font-bold text-indigo-700 mb-8">
             Who We Work With
           </h2>
@@ -46,7 +46,7 @@ export default function AboutUs() {
 
       {/* ================= WHAT WE DO ================= */}
       <section className="bg-gray-50 py-20">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="page-container">
           <h2 className="text-3xl font-bold text-indigo-700 mb-8">
             What We Do
           </h2>
@@ -76,7 +76,7 @@ export default function AboutUs() {
 
       {/* ================= WHY NEXSTON ================= */}
       <section className="py-20">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="page-container">
           <h2 className="text-3xl font-bold text-indigo-700 mb-8">
             Our Philosophy
           </h2>
@@ -103,7 +103,7 @@ export default function AboutUs() {
 
       {/* ================= IMPACT =================
       <section className="bg-indigo-700 py-20 text-white">
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="page-container">
           <h2 className="text-3xl font-bold mb-10">
             Our Impact So Far
           </h2>
@@ -119,7 +119,7 @@ export default function AboutUs() {
 
       {/* ================= FOOTER INFO ================= */}
       <section className="py-20 bg-gray-900 text-gray-300">
-        <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-10">
+        <div className="page-container grid md:grid-cols-2 gap-10">
           <div>
             <h3 className="text-xl font-semibold text-white">
               Nexston Corporations Pvt Ltd

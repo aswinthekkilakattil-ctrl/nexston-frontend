@@ -59,8 +59,8 @@ function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 px-6 py-16">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 py-16">
+      <div className="page-container">
 
         {/* HEADER */}
         <div className="text-center mb-14">

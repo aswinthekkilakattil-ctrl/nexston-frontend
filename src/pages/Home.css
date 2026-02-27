@@ -211,8 +211,8 @@ a {
 
 .hero {
   position: relative;
-  width: min(1200px, 92%);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   padding: 5rem 0 4rem;
 }
 
@@ -494,8 +494,6 @@ a {
 
 
 .section {
-  width: min(1200px, 92%);
-  margin: 0 auto;
   padding: 4.5rem 0;
   animation: riseIn 0.75s ease both;
 }
@@ -715,8 +713,7 @@ a {
 
 
 .grow-section {
-  width: min(1200px, 92%);
-  margin: 1.2rem auto 2.6rem;
+  margin: 1.2rem 0 2.6rem;
   padding: 1.5rem 0 0.2rem;
   border-top: 1px solid #e9edf4;
   display: grid;
@@ -984,8 +981,6 @@ a {
 }
 
 .site-footer-inner {
-  width: min(1200px, 92%);
-  margin: 0 auto;
   display: grid;
   grid-template-columns: 1.15fr 1fr 0.95fr;
   gap: 1.3rem;
@@ -1084,8 +1079,7 @@ a {
 }
 
 .site-footer-bottom {
-  width: min(1200px, 92%);
-  margin: 0.9rem auto 0;
+  margin: 0.9rem 0 0;
   padding-top: 0.65rem;
   border-top: 1px solid rgba(164, 179, 211, 0.24);
   text-align: center;

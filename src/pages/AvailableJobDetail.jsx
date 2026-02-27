@@ -14,30 +14,32 @@ function AvailableJobDetail() {
       .then(data => setJob(data));
   }, [id]);
 
-  if (!job) return <div>Loading...</div>;
+  if (!job) return <div className="page-container py-6">Loading...</div>;
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
-      <div className="w-full aspect-video overflow-hidden rounded-xl">
-  <img
-    src={job.image}
-    alt={job.name}
-    className="w-full h-full object-cover"
-  />
-</div>
+    <div className="page-container py-6">
+      <div className="max-w-3xl">
+        <div className="w-full aspect-video overflow-hidden rounded-xl">
+          <img
+            src={job.image}
+            alt={job.name}
+            className="w-full h-full object-cover"
+          />
+        </div>
 
-      <h1 className="text-2xl font-bold mt-4">{job.name}</h1>
-      <p className="mt-2">{job.description}</p>
-      <p><b>Duration:</b> {job.duration}</p>
-      <p><b>Slots:</b> {job.slots}</p>
-      <p><b>Status:</b> {job.status}</p>
+        <h1 className="text-2xl font-bold mt-4">{job.name}</h1>
+        <p className="mt-2">{job.description}</p>
+        <p><b>Duration:</b> {job.duration}</p>
+        <p><b>Slots:</b> {job.slots}</p>
+        <p><b>Status:</b> {job.status}</p>
 
-      <button
-        onClick={() => navigate("../coordinator/signup")}
-        className="mt-4 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"
-      >
-        Apply Now
-      </button>
+        <button
+          onClick={() => navigate("../coordinator/signup")}
+          className="mt-4 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"
+        >
+          Apply Now
+        </button>
+      </div>
     </div>
   );
 }

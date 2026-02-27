@@ -671,10 +671,11 @@ export default function Products() {
 
   return (
     <main className="products-page">
+      <div className="page-container">
       <header className="page-hero">
         <div className="hero-content">
           <p className="hero-kicker">Nexston Product Suite</p>
-          <h1>Products Built for Growth, Automation, and Intelligence</h1>
+          <h1 className="font-semibold">Products Built for Growth, Automation, and Intelligence</h1>
           <p className="hero-subtitle">
             Explore digital marketing services, custom software platforms, and AI integrations
             designed to accelerate operations and measurable outcomes.
@@ -860,9 +861,10 @@ export default function Products() {
           </div>
         </div>
       )}
+      </div>
 
       <footer className="site-footer">
-        <div className="site-footer-inner">
+        <div className="site-footer-inner page-container">
           <div className="footer-col">
             <h3>Nexston Corporations Pvt Ltd</h3>
             <p>
@@ -939,7 +941,7 @@ export default function Products() {
             </a>
           </div>
         </div>
-        <div className="site-footer-bottom">
+        <div className="site-footer-bottom page-container">
           © 2026 Nexston Corporations Pvt Ltd. All rights reserved.
         </div>
       </footer>

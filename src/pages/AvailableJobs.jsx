@@ -14,31 +14,32 @@ function AvailableJobs() {
   }, []);
 
   return (
-    <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-      {jobs.map(job => (
-        <div
-          key={job.id}
-          onClick={() => navigate(`/jobs/${job.id}`)}
-          className="border rounded-lg p-4 cursor-pointer hover:shadow-lg"
-        >
-          <div className="w-full aspect-video overflow-hidden rounded-lg">
-            <br /><br /><br />
-  <img
-    src={job.image}
-    crossOrigin="anonymous"
-    referrerPolicy="no-referrer"
-    alt={job.name}
-    className="w-full h-full object-cover"
-  />
-</div>
+    <div className="page-container py-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {jobs.map(job => (
+          <div
+            key={job.id}
+            onClick={() => navigate(`/jobs/${job.id}`)}
+            className="border rounded-lg p-4 cursor-pointer hover:shadow-lg"
+          >
+            <div className="w-full aspect-video overflow-hidden rounded-lg">
+              <br /><br /><br />
+              <img
+                src={job.image}
+                crossOrigin="anonymous"
+                referrerPolicy="no-referrer"
+                alt={job.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
 
-
-          <h3 className="text-lg font-semibold mt-2">{job.name}</h3>
-          <p>Duration: {job.duration}</p>
-          <p>Slots: {job.slots}</p>
-          <p>Status: {job.status}</p>
-        </div>
-      ))}
+            <h3 className="text-lg font-semibold mt-2">{job.name}</h3>
+            <p>Duration: {job.duration}</p>
+            <p>Slots: {job.slots}</p>
+            <p>Status: {job.status}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

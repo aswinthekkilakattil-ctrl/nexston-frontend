@@ -466,7 +466,7 @@ const validateImage = (url) =>
         <section className="hero" id="hero">
           <div className="bg-shape bg-shape-a" />
           <div className="bg-shape bg-shape-b" />
-          <div className="hero-grid">
+          <div className="hero-grid page-container">
             <div className="hero-copy">
               <h2 className="text-[#2F3A4F] text-xs md:text-base font-semibold tracking-wide">
   Nexston Corporations Pvt Ltd
@@ -483,6 +483,8 @@ const validateImage = (url) =>
                 <a href="#contact" className="btn btn-primary">
                   Start a Project
                 </a>
+                
+                
                 <a href="/products" className="btn btn-ghost">
                   Explore Services
                 </a>
@@ -554,7 +556,7 @@ const validateImage = (url) =>
           </div>
         </section>
 
-        <section id="provide" className="section">
+        <section id="provide" className="section page-container">
           <div className="section-head">
             <p>WHAT WE PROVIDE</p>
             <h2>Services designed for high-growth teams</h2>
@@ -569,7 +571,7 @@ const validateImage = (url) =>
           </div>
         </section>
 
-        <section id="about" className="section section-split">
+        <section id="about" className="section section-split page-container">
           <div>
             <div className="section-head">
               <p>WHO WE ARE</p>
@@ -595,7 +597,7 @@ const validateImage = (url) =>
           </div>
         </section>
 
-        <section id="why" className="section">
+        <section id="why" className="section page-container">
           <div className="section-head">
             <p>WHY US</p>
             <h2>Execution quality that compounds over time</h2>
@@ -610,7 +612,7 @@ const validateImage = (url) =>
           </div>
         </section>
 
-        <section className="section stack-section" id="stack">
+        <section className="section stack-section page-container" id="stack">
           <div className="section-head">
             <p>OUR STACK</p>
             <h2>Technologies We Use to Build Reliable Digital Products</h2>
@@ -637,7 +639,7 @@ const validateImage = (url) =>
         </section>
       </main>
 
-      <section id="contact" className="grow-section">
+      <section id="contact" className="grow-section page-container">
       <div className="grow-copy">
 <p className="grow-tag text-xs md:text-base">
   PARTNERSHIP DESK
@@ -769,7 +771,7 @@ const validateImage = (url) =>
 
 
       <footer className="site-footer home-site-footer">
-        <div className="site-footer-inner">
+        <div className="site-footer-inner page-container">
           <div className="footer-col">
             <h3>Nexston Corporations Pvt Ltd</h3>
             <p>
@@ -851,7 +853,7 @@ const validateImage = (url) =>
 </Link>
           </div>
         </div>
-        <div className="site-footer-bottom">
+        <div className="site-footer-bottom page-container">
           Â© 2026 Nexston Corporations Pvt Ltd. All rights reserved.
         </div>
       </footer>
