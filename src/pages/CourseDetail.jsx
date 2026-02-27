@@ -69,6 +69,7 @@ const [videoMeta, setVideoMeta] = useState({});
 const [videoProgress, setVideoProgress] = useState({});
 const [treeByVideo, setTreeByVideo] = useState({});
 const [attachmentLoading, setAttachmentLoading] = useState({});
+const [fileContentLoading, setFileContentLoading] = useState({});
 const [testStatusMap, setTestStatusMap] = useState({});
 const [paying, setPaying] = useState(false);
 const [coordinators, setCoordinators] = useState([]);
@@ -342,8 +343,8 @@ useEffect(() => {
   }, [id]);
 
   useEffect(() => {
-    if (course?.is_enrolled) fetchModules();
-  }, [course?.is_enrolled]);
+    if (course) fetchModules();
+  }, [course]);
 
   const fetchCourse = async () => {
     try {
@@ -356,7 +357,8 @@ useEffect(() => {
 
   const fetchModules = async () => {
     const res = await api.get(`/courses/${id}/modules/`);
-    setModules(res.data);
+    const payload = res.data;
+    setModules(Array.isArray(payload) ? payload : payload?.modules || []);
   };
 
   // ------------------------------
@@ -484,10 +486,15 @@ const loadAttachmentTree = async (videoId) => {
 
 
   const loadFileContent = async (videoId, filePath) => {
-    const res = await api.get(
-      `/courses/${id}/videos/${videoId}/attachment-content/${filePath}/`
-    );
-    setFileContent(res.data.content);
+    try {
+      setFileContentLoading((prev) => ({ ...prev, [videoId]: true }));
+      const res = await api.get(
+        `/courses/${id}/videos/${videoId}/attachment-content/${filePath}/`
+      );
+      setFileContent(res.data.content);
+    } finally {
+      setFileContentLoading((prev) => ({ ...prev, [videoId]: false }));
+    }
   };
 
 
@@ -531,12 +538,12 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   // ------------------------------
   // RULES
   // ------------------------------
-  const lastModule = [...moduleProgress]
-    .sort((a, b) => a.order - b.order)
-    .slice(-1)[0];
+  const courseModuleItems = course?.is_enrolled ? moduleProgress : modules;
 
   const githubUnlocked =
-    Boolean(lastModule) && lastModule.is_completed === true;
+    Boolean(course?.is_enrolled) &&
+    moduleProgress.length > 0 &&
+    moduleProgress.every((m) => m.is_completed);
 
   const courseCompleted = Boolean(savedGithubLink);
   const hasCourseTests = modules.some(
@@ -686,24 +693,23 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
 
       {/* ================= COURSE CONTENT ================= */}
-      {course.is_enrolled && (
-  <div className="course-detail-content bg-white border rounded-2xl shadow-sm p-8">
+      <div className="course-detail-content bg-white border rounded-2xl shadow-sm p-8">
   <h2 className="text-2xl font-bold text-slate-900 mb-6">
     Course Content
   </h2>
 
   <div className="space-y-4">
-    {moduleProgress.map((item) => {
-    
+    {courseModuleItems.map((item) => {
+      const isItemUnlocked = Boolean(course.is_enrolled && item.is_unlocked);
 
       return (
         <div
-          key={item.module_id}
+          key={item.module_id || item.id}
           className={`module-item p-4 ${
-            item.is_unlocked ? "" : "module-locked"
+            isItemUnlocked ? "" : "module-locked"
           }`}
           onClick={() =>
-            toggleModule(item.module_id, item.is_unlocked)
+            toggleModule(item.module_id || item.id, isItemUnlocked)
           }
         >
           {/* ---------- Header ---------- */}
@@ -716,16 +722,16 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
             </h3>
 
             <span className="text-slate-500">
-              {!item.is_unlocked
+              {!isItemUnlocked
                 ? "🔒"
-                : openModuleId === item.module_id
+                : openModuleId === (item.module_id || item.id)
                 ? "▲"
                 : "▼"}
             </span>
           </div>
 
           {/* ---------- Expanded Content ---------- */}
-          {openModuleId === item.module_id && item.is_unlocked && (
+          {openModuleId === (item.module_id || item.id) && isItemUnlocked && (
             <div
               className="mt-4 pl-4 border-l border-slate-200 space-y-4"
               onClick={(e) => e.stopPropagation()}
@@ -737,7 +743,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
         {/* 🔹 Video Thumbnail */}
         <Link
-          to={`/courses/${id}/video/${item.video_id}`}
+          to={`/courses/${id}/video/${item.video_id || item.item_id}`}
           onClick={(e) => e.stopPropagation()}
           className="shrink-0"
         >
@@ -828,6 +834,13 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 
                   )}
 
+                  {fileContentLoading[item.video_id] && (
+                    <span className="flex items-center gap-2 text-sm text-indigo-500">
+                      <span className="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                      Loading file...
+                    </span>
+                  )}
+
                   {/* ---------- Code Viewer ---------- */}
                   {fileContent && (
                     <pre className="code-viewer p-4 overflow-auto">
@@ -865,10 +878,8 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   </div>
 </div>
 
-
-)}
-
       {/* ================= GITHUB SUBMISSION ================= */}
+      {course.is_enrolled && (
       <div
   className={`course-detail-github border rounded-2xl shadow-sm p-6 transition ${
     githubUnlocked
@@ -944,6 +955,7 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
 )}
 
 </div>
+      )}
       {/* ================= COMPLETION ================= */}
       {courseCompleted && (
         <div className="course-detail-completion bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center">
@@ -963,3 +975,4 @@ if (loading || (course?.is_enrolled && modulesLoading)) {
   </div>
 );
 }
+
