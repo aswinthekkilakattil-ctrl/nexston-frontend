@@ -45,6 +45,9 @@ import CoordinatorForgotPassword from "./pages/coordinator/CoordinatorForgotPass
 import CoordinatorVerifyOTP from "./pages/coordinator/CoordinatorVerifyOTP";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSeoManager from "./pages/AdminSeoManager";
+import AdminPortalLogin from "./pages/admin/AdminLogin";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import UserManagement from "./pages/admin/UserManagement";
 import Products from "./pages/Products";
 import loadingImage from "./assets/loading.png";
 
@@ -74,6 +77,20 @@ function AdminRoute({ children }) {
   }
 
   return user?.role === "seo" ? children : <Navigate to="/seo/login" />;
+}
+
+function SuperAdminRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading...
+      </div>
+    );
+  }
+
+  return user?.role === "admin" ? children : <Navigate to="/admin/login" />;
 }
 
 function AppContent() {
@@ -110,6 +127,7 @@ function AppContent() {
 
           <Route path="/auth/signup" element={<Signup />} />
           <Route path="/auth/login" element={<Login />} />
+          <Route path="/admin/login" element={<AdminPortalLogin />} />
           <Route path="/seo/login" element={<AdminLogin />} />
           <Route
             path="/seo/dashboard"
@@ -117,6 +135,22 @@ function AppContent() {
               <AdminRoute>
                 <AdminSeoManager />
               </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <SuperAdminRoute>
+                <AdminDashboard />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <SuperAdminRoute>
+                <UserManagement />
+              </SuperAdminRoute>
             }
           />
 

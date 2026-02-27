@@ -143,6 +143,21 @@ setUser(user);
     return user;
   };
 
+  const adminLogin = async (email, password) => {
+    const res = await api.post("/admin/login/", { email, password });
+    const { access, refresh, user } = res.data;
+
+    sessionStorage.setItem("access", access);
+    sessionStorage.setItem("refresh", refresh);
+
+    api.defaults.headers.common["Authorization"] = `Bearer ${access}`;
+
+    setToken(access);
+    setUser(user);
+
+    return user;
+  };
+
 
   return (
     <AuthContext.Provider
@@ -155,6 +170,7 @@ setUser(user);
         logout,
         coordinatorLogin,
         seoLogin,
+        adminLogin,
         isAuthenticated: !!user,
         
       }}
