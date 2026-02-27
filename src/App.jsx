@@ -87,16 +87,8 @@ function AppContent() {
     }
 
     setShowHomeSplash(true);
-
-    const hideSplash = () => setShowHomeSplash(false);
-
-    if (document.readyState === "complete") {
-      hideSplash();
-      return undefined;
-    }
-
-    window.addEventListener("load", hideSplash);
-    return () => window.removeEventListener("load", hideSplash);
+    const timer = setTimeout(() => setShowHomeSplash(false), 1000);
+    return () => clearTimeout(timer);
   }, [location.pathname]);
 
   if (showHomeSplash) {
