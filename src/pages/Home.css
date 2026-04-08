@@ -227,6 +227,35 @@ a {
   animation: riseIn 0.8s ease 0.08s both;
 }
 
+.hero-logo-row {
+  margin-top: 2rem;
+  margin-left: 0.45rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 2.2rem;
+  min-height: 138px;
+}
+
+.hero-logo {
+  display: block;
+  height: 106px;
+  width: auto;
+  max-width: 390px;
+  object-fit: contain;
+  object-position: left bottom;
+  transform-origin: left bottom;
+  flex-shrink: 0;
+}
+
+.hero-logo-startup-india {
+  transform: translateX(-16px) translateY(1px) scale(1.18);
+}
+
+.hero-logo-kerala-mission {
+  transform: translateX(-12px) translateY(2px) scale(1.18);
+}
+
 .bg-shape {
   position: absolute;
   filter: blur(36px);
@@ -565,6 +594,151 @@ a {
   color: #415a77;
   font-size: 0.75rem;
   line-height: 1.48;
+}
+
+.ecosystem-intro {
+  margin-top: 0.8rem;
+}
+
+.ecosystem-grid {
+  align-items: stretch;
+}
+
+.ecosystem-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+  transform-origin: center bottom;
+}
+
+.ecosystem-card-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ecosystem-card::before {
+  content: none;
+}
+
+.ecosystem-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 1.25rem 1rem 1.25rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(104, 30, 171, 0), rgba(104, 30, 171, 0.16), rgba(5, 181, 176, 0.16), rgba(104, 30, 171, 0));
+  opacity: 0;
+  transform: scaleX(0.82);
+  transform-origin: center;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.ecosystem-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(104, 30, 171, 0.22);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.08);
+}
+
+.ecosystem-card:hover::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.ecosystem-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 84px;
+  padding: 0.45rem 0 0.2rem;
+}
+
+.ecosystem-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  object-position: left center;
+  flex-shrink: 0;
+  transform-origin: left center;
+  transition: transform 0.28s ease, filter 0.28s ease;
+}
+
+.ecosystem-logo-mockapp {
+  transform: translateX(0) scale(1.12);
+}
+
+.ecosystem-logo-keraladeco {
+  transform: translateX(-3px) scale(1.18);
+}
+
+.ecosystem-logo-adsquirrel {
+  transform: translateX(-1px) scale(1.08);
+}
+
+.ecosystem-logo-kbasket {
+  transform: translateX(0) scale(1.1);
+}
+
+.ecosystem-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(4, 102, 255, 0.08);
+  color: var(--primary);
+  border: 1px solid rgba(4, 102, 255, 0.16);
+  padding: 0.3rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ecosystem-arrow {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.ecosystem-arrow:hover {
+  color: var(--primary);
+  transform: translateX(2px);
+}
+
+.ecosystem-card:hover .ecosystem-arrow {
+  transform: translate(3px, -3px);
+}
+
+.ecosystem-card:hover .ecosystem-logo-mockapp {
+  transform: translateX(0) scale(1.16);
+}
+
+.ecosystem-card:hover .ecosystem-logo-keraladeco {
+  transform: translateX(-3px) scale(1.22);
+}
+
+.ecosystem-card:hover .ecosystem-logo-adsquirrel {
+  transform: translateX(-1px) scale(1.12);
+}
+
+.ecosystem-card:hover .ecosystem-logo-kbasket {
+  transform: translateX(0) scale(1.14);
+}
+
+.section-actions {
+  margin-top: 1.1rem;
 }
 
 .section-split {
@@ -1248,6 +1422,66 @@ a {
 }
 
 @media (max-width: 760px) {
+  .hero {
+    padding-bottom: 1.9rem;
+  }
+
+  #ecosystem.section {
+    padding-top: 1.4rem;
+  }
+
+  .ecosystem-intro {
+    margin-top: 0.65rem;
+  }
+
+  .ecosystem-card {
+    gap: 0.75rem;
+    padding: 1rem 1rem 1.1rem;
+    border-radius: 22px;
+  }
+
+  .ecosystem-logo-wrap {
+    min-height: 0;
+    padding: 0;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .ecosystem-logo {
+    height: 32px;
+    max-width: 138px;
+  }
+
+  .ecosystem-logo-mockapp {
+    transform: translateX(0) scale(1.06);
+  }
+
+  .ecosystem-logo-keraladeco {
+    transform: translateX(-2px) scale(1.1);
+  }
+
+  .ecosystem-logo-adsquirrel {
+    transform: translateX(0) scale(1.03);
+  }
+
+  .ecosystem-logo-kbasket {
+    transform: translateX(0) scale(1.04);
+  }
+
+  .ecosystem-badge {
+    padding: 0.28rem 0.55rem;
+    font-size: 0.62rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .ecosystem-card p {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin-top: 0.15rem;
+  }
+
   .menu-btn {
     display: inline-flex;
     flex-direction: column;
@@ -1318,6 +1552,27 @@ a {
   .hero-actions {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .hero-logo-row {
+    margin-top: 1.6rem;
+    margin-left: 0.3rem;
+    gap: 1.25rem;
+    min-height: 96px;
+    flex-wrap: wrap;
+  }
+
+  .hero-logo {
+    height: 74px;
+    max-width: 270px;
+  }
+
+  .hero-logo-startup-india {
+    transform: translateX(-9px) translateY(0) scale(1.12);
+  }
+
+  .hero-logo-kerala-mission {
+    transform: translateX(-7px) translateY(1px) scale(1.12);
   }
 
   .hero-actions .btn {

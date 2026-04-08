@@ -101,7 +101,7 @@ function Navbar() {
   </div>
 </div>
 
-              {/* <Link to="/aboutus" className="nav-link">About Us</Link> */}
+              <Link to="/about" className="nav-link">About</Link>
               <Link to="/contact" className="nav-link">Contact</Link>
             </>
           )}
@@ -153,9 +153,8 @@ function Navbar() {
 
   </div>
 </div>
+              <Link to="/about" className="nav-link">About</Link>
               <Link to="/contact" className="nav-link">Contact</Link>
-
-              {/* <Link to="/aboutus" className="nav-link">About Us</Link> */}
 
               <Link to="/auth/login" className="nav-link">Login</Link>
               <Link
@@ -270,7 +269,7 @@ function Navbar() {
               <MobileLink to="/">Home</MobileLink>
               <MobileLink to="/products">Products</MobileLink>
 
-              {/* <MobileLink to="/aboutus">About Us</MobileLink> */}
+              <MobileLink to="/about">About</MobileLink>
               <MobileLink to="/contact">Contact</MobileLink>
               <div>
               <button
@@ -318,6 +317,7 @@ function Navbar() {
               <MobileLink to="/auth/signup">Sign Up</MobileLink>
               <MobileLink to="/">Home</MobileLink>
               <MobileLink to="/products">Products</MobileLink>
+              <MobileLink to="/about">About</MobileLink>
               <MobileLink to="/contact">Contact</MobileLink>
               <div>
               <button

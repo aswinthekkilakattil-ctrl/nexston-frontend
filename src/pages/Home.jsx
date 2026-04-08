@@ -6,6 +6,12 @@ import AIChatWidget from "../components/AIChatWidget";
 import { FaInstagram, FaFacebookF, FaLinkedinIn } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import footerImage from "../assets/footer.png";
+import adsquirrelLogo from "../ecosystem/AdSquirrel.png";
+import kbasketLogo from "../ecosystem/kbasket.png";
+import keralaDecoLogo from "../ecosystem/keraladeco.png";
+import mockAppLogo from "../ecosystem/mockapp.png";
+import keralaStartupMissionLogo from "../herologos/kerala startup mission.png";
+import startupIndiaLogo from "../herologos/startup india .png";
 
 
 
@@ -27,6 +33,41 @@ const offerings = [
   {
     title: "Custom Software & ERP",
     desc: "Custom web applications, business software, and ERP systems built to streamline operations and scale your business.",
+  },
+];
+
+const ecosystemItems = [
+  {
+    title: "MockApp",
+    logo: mockAppLogo,
+    logoClass: "ecosystem-logo-mockapp",
+    href: "https://mockapp.in",
+    description:
+      "India's first hybrid AI-powered mock test platform for students and institutions. Enables easy test creation, online and offline exam modes, and smart performance tracking through a user-friendly interface.",
+  },
+  {
+    title: "Kerala Deco",
+    logo: keralaDecoLogo,
+    logoClass: "ecosystem-logo-keraladeco",
+    href: "https://keraladecocontracting.com",
+    description:
+      "Construction and architectural firm delivering residential and commercial projects. Combines design expertise with execution to create functional, well-crafted spaces with attention to detail and quality.",
+  },
+  {
+    title: "AdSquirrel",
+    logo: adsquirrelLogo,
+    logoClass: "ecosystem-logo-adsquirrel",
+    href: "https://adsquirrel.in",
+    description:
+      "Digital marketing and growth agency focused on performance-driven outcomes. Helps businesses build visibility, run campaigns, and reach the right audience effectively.",
+  },
+  {
+    title: "KBasket",
+    logo: kbasketLogo,
+    logoClass: "ecosystem-logo-kbasket",
+    badge: "Launching Soon",
+    description:
+      "Hyperlocal commerce platform designed to simplify product discovery and ordering. Connects users with nearby sellers for a faster, more convenient shopping experience.",
   },
 ];
 
@@ -489,6 +530,20 @@ const validateImage = (url) =>
                   Explore Services
                 </a>
               </div>
+              <div className="hero-logo-row" aria-label="Affiliations and recognitions">
+                <img
+                  className="hero-logo hero-logo-startup-india"
+                  src={startupIndiaLogo}
+                  alt="Startup India"
+                  loading="lazy"
+                />
+                <img
+                  className="hero-logo hero-logo-kerala-mission"
+                  src={keralaStartupMissionLogo}
+                  alt="Kerala Startup Mission"
+                  loading="lazy"
+                />
+              </div>
             </div>
 
             <div className="hero-visual">
@@ -556,6 +611,56 @@ const validateImage = (url) =>
           </div>
         </section>
 
+        <section id="ecosystem" className="section page-container">
+          <div className="section-head">
+            <p>OUR ECOSYSTEM</p>
+            <h2>Apps and domains growing with the Nexston network</h2>
+          </div>
+          <p className="section-text ecosystem-intro">
+            Alongside our core digital engineering work, we are building and supporting
+            a broader ecosystem of products, brands, and business domains.
+          </p>
+          <div className="card-grid ecosystem-grid">
+            {ecosystemItems.map((item) =>
+              item.href ? (
+                <a
+                  className="service-card ecosystem-card ecosystem-card-link"
+                  href={item.href}
+                  key={item.title}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit ${item.title}`}
+                >
+                  <span className="ecosystem-arrow" aria-hidden="true">↗</span>
+                  <div className="ecosystem-logo-wrap">
+                    <img
+                      className={`ecosystem-logo ${item.logoClass || ""}`}
+                      src={item.logo}
+                      alt={`${item.title} logo`}
+                      loading="lazy"
+                    />
+                    {item.badge && <span className="ecosystem-badge">{item.badge}</span>}
+                  </div>
+                  <p>{item.description}</p>
+                </a>
+              ) : (
+                <article className="service-card ecosystem-card" key={item.title}>
+                  <div className="ecosystem-logo-wrap">
+                    <img
+                      className={`ecosystem-logo ${item.logoClass || ""}`}
+                      src={item.logo}
+                      alt={`${item.title} logo`}
+                      loading="lazy"
+                    />
+                    {item.badge && <span className="ecosystem-badge">{item.badge}</span>}
+                  </div>
+                  <p>{item.description}</p>
+                </article>
+              )
+            )}
+          </div>
+        </section>
+
         <section id="provide" className="section page-container">
           <div className="section-head">
             <p>WHAT WE PROVIDE</p>
@@ -574,7 +679,7 @@ const validateImage = (url) =>
         <section id="about" className="section section-split page-container">
           <div>
             <div className="section-head">
-              <p>WHO WE ARE</p>
+              <p>ABOUT US</p>
               <h2>A product-minded team of engineers, designers, and builders</h2>
             </div>
             <p className="section-text">
@@ -583,6 +688,11 @@ const validateImage = (url) =>
               enterprise discipline so founders and business leaders can scale
               with confidence.
             </p>
+            <div className="hero-actions section-actions">
+              <Link to="/about" className="btn btn-ghost">
+                Learn more about us
+              </Link>
+            </div>
           </div>
           <div className="stats-panel">
             {stats.map((stat) => (

@@ -1,0 +1,42 @@
+Today’s changes:
+
+- Set `robots: noindex,nofollow` for `/privacy-policy` so search engines do not index the privacy page.
+- Set `robots: noindex,nofollow` for `/refund-policy` so search engines do not index the cancellation/refund page.
+- Added `changes.txt` at project root to document today's work.
+- Added a new `Our Ecosystem` section above `What We Provide` on the home page.
+- Added ecosystem cards for `MockApp`, `Kerala Deco Contracting`, `AdSquirrel`, and `KBasket`.
+- Used the logo assets from `src/ecosystem` for each ecosystem brand card.
+- Added short descriptions for each ecosystem item and marked `KBasket` as `Launching Soon`.
+- Updated the home page company section label from `WHO WE ARE` to `ABOUT US`.
+- Added a `Learn more about us` button on the home page that links to the About page.
+- Exposed a clean `/about` route for the About page.
+- Kept `/aboutus` working by redirecting it to `/about`.
+- Added `About` links to the desktop and mobile navigation.
+- Improved About page SEO with a clearer title, description, canonical URL, and `AboutPage` structured data.
+- Updated route-level SEO fallback metadata so search engines see the About page under the cleaner `/about` URL.
+- Removed the rainbow top strip from the `Our Ecosystem` cards while keeping the rest of the card layout unchanged.
+- Corrected the logo spacing and padding in the `Our Ecosystem` cards so the different brand logos align more evenly.
+- Added per-logo visual alignment adjustments for the `Our Ecosystem` PNG logos to compensate for extra transparent frame space inside the image files.
+- Refined the left padding/alignment of the `Our Ecosystem` logos so their starting edge lines up more consistently across cards.
+- Corrected the left alignment of the `MockApp` logo specifically so its visible mark sits closer to the card content edge.
+- Nudged the `MockApp` logo a little further left so it aligns more closely with the `MockApp` heading text.
+- Removed the text headings from the `Our Ecosystem` cards and now use the brand logos themselves as the visual headings.
+- Improved the mobile layout of the `Our Ecosystem` section by reducing excess card height, shrinking logo spacing, and making the logo and badge row wrap more cleanly on small screens.
+- Corrected the `MockApp` logo alignment in mobile view so it no longer sits too far left inside the ecosystem card.
+- Removed the special extra left offset from the `MockApp` logo so it now uses the same left padding behavior as the other ecosystem logos.
+- Replaced the `Our Ecosystem` card descriptions with SEO-optimized copy for MockApp, Kerala Deco, adSquirrel, and KBasket based on the updated brand positioning.
+- Added a visit arrow action to each `Our Ecosystem` card, linking MockApp, Kerala Deco, and adSquirrel to their live websites and showing `Launching Soon` for KBasket.
+- Replaced the text-based visit links with a top-right arrow-only action on the first three `Our Ecosystem` cards and left KBasket as a launch-soon card without the arrow action.
+- Simplified the ecosystem card action again by removing the circle around the top-right arrow and making the arrow bolder.
+- Rebuilt the `/about` page completely with new SEO-optimized company content, removed the old placeholder-style sections, and restyled the page using the homepage palette with indigo, amber, teal, and slate accents.
+- Added the same homepage footer to the `/about` page and updated the main login page palette to match the purple used on the contact page `Send Message` button.
+- Added the two logos from `src/herologos` to the homepage hero section and aligned them at the bottom-left with per-logo positioning adjustments to account for extra transparent PNG frame space.
+- Increased the hero logo size and spacing so the two recognition logos are more visible under the hero buttons while keeping their bottom-left alignment.
+- Increased the hero logos again for stronger visibility on both desktop and mobile while preserving the bottom-left alignment and PNG-frame adjustments.
+- Increased the hero logos even more so they read as prominent recognition marks in the hero section on both desktop and mobile.
+- Increased the hero logos again to make the recognition marks significantly larger and more noticeable in the hero section.
+- Moved the hero logo row slightly to the right so both logos align more closely with the left edge of the `Start a Project` button.
+- Reduced the extra blank space in mobile view between the hero logos and the `Our Ecosystem` heading by tightening the mobile hero bottom spacing and the ecosystem section top padding.
+- Strengthened sitewide SEO by improving default and page-level meta descriptions, adding a sitemap that prioritizes Home, Products, About, and Contact, and adding a robots file that excludes the privacy and refund policy pages from crawling.
+- Added mouse-enter hover animation to the four `Our Ecosystem` cards with a subtle lift, soft shadow, animated accent line, and small logo/arrow motion.
+- Made the first three `Our Ecosystem` cards fully clickable so users can open the linked sites by clicking anywhere on the card, not just the arrow.

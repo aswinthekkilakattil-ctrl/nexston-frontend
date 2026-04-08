@@ -44,24 +44,24 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-100 px-6 py-10">
-      
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#f9fafb] px-6 py-10">
+
       {/* PAGE HEADING */}
-      <h1 className="text-3xl md:text-4xl font-extrabold text-center text-indigo-700 mb-6">
+      <h1 className="text-2xl md:text-3xl font-bold text-center text-slate-800 mb-6">
         Nexston Internship Portal – Login
       </h1>
 
-      <div className="max-w-5xl w-full bg-white shadow-xl rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      <div className="max-w-5xl w-full bg-white shadow-sm border border-slate-200 rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
 
         {/* LEFT BANNER */}
-        <div className="hidden md:flex flex-col justify-center bg-indigo-600 text-white p-10">
-          <h2 className="text-4xl font-bold mb-4">Welcome Back</h2>
-          <p className="text-lg text-indigo-100 leading-relaxed">
+        <div className="hidden md:flex flex-col justify-center bg-slate-50 border-r border-slate-200 p-10">
+          <h2 className="text-3xl font-bold text-slate-800 mb-4">Welcome Back</h2>
+          <p className="text-base text-slate-500 leading-relaxed">
             Access your dashboard, manage projects, explore internships,
             and continue learning with Nexston.
           </p>
 
-          <div className="mt-8 space-y-3 text-indigo-100">
+          <div className="mt-8 space-y-3 text-slate-600">
             <p>✔ Access project dashboard</p>
             <p>✔ Track internship progress</p>
             <p>✔ Manage AI & automation tools</p>
@@ -79,7 +79,7 @@ function Login() {
             New here?{" "}
             <Link
               to="/auth/signup"
-              className="text-indigo-600 font-semibold hover:underline"
+              className="text-[#681EAB] font-semibold hover:underline"
             >
               Create an account
             </Link>
@@ -130,19 +130,19 @@ function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-lg font-semibold shadow-lg transition disabled:opacity-50"
+              className="w-full py-3 bg-[#681EAB] hover:bg-[#54168A] text-white rounded-lg text-lg font-semibold transition disabled:opacity-50"
             >
               {loading ? "Signing in..." : "Sign In"}
             </button>
             {/* Forgot password */}
-<div className="text-left mt-2">
-  <Link
-    to="/forget-password"
-    className="text-sm text-indigo-600 hover:text-indigo-800 hover:underline font-medium"
-  >
-    Forgot password?
-  </Link>
-</div>
+            <div className="text-left mt-2">
+              <Link
+                to="/forget-password"
+                className="text-sm text-[#681EAB] hover:text-[#54168A] hover:underline font-medium"
+              >
+                Forgot password?
+              </Link>
+            </div>
           </form>
         </div>
       </div>

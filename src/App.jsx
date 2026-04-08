@@ -220,7 +220,8 @@ function AppContent() {
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/refund-policy" element={<RefundPolicy />} />
           <Route path="/shipping-policy" element={<ShippingPolicy />} />
-          <Route path="/aboutus" element={<AboutUs />} />
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/aboutus" element={<Navigate to="/about" replace />} />
           <Route path="/Jobs" element={<AvailableJobs />} />
           <Route path="/jobs/:id" element={<AvailableJobDetail />} />
           <Route path="/coordinator/signup" element={<CoordinatorSignup />} />
